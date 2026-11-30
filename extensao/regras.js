@@ -168,17 +168,26 @@
   }
 
   // ------------------------------------------------------------------ comandos
-  const ACOES = ["status_vencidos", "conferir", "mensagens", "atualizar", "mensagem_cliente", "ajuda", "parar"];
+  const ACOES = ["procurar_cliente", "status_vencidos", "conferir", "mensagens", "atualizar", "mensagem_cliente", "ajuda", "parar"];
 
   function interpretarPalavrasChave(texto) {
     const t = semAcento(texto);
     const r = { acao: null, cliente: null, data_original: null, sem_juros: false };
+    const busca = t.match(/^(?:me\s+)?(?:procur[ae]r?|busc[ae]r?|ach[ae]r?|encontr[ae]r?|ve|ver|olh[ae]r?|mostr[ae]r?|abr[ae]r?|puxa|confere|checa)\s+(?:ai\s+)?(?:(?:a|o)\s+)?(?:ficha\s+(?:d[oa]s?\s+|de\s+)?|cliente\s+|situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)(?:\s+(?:ai|pra mim|por favor|no clickup|no asaas))*[?!.]*$/) ||
+                  t.match(/^como\s+(?:ta|esta|anda|fica|que ta)\s+(?:(?:a|o)\s+)?(?:situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)[?!.]*$/) ||
+                  t.match(/^(?:qual\s+)?(?:a\s+)?(?:ficha|situacao)\s+(?:d[oa]s?|de)\s+(.{2,60}?)[?!.]*$/);
+    const generico = /^(?:os|as|quem|todos|todas|vencidos|inadimplentes|renovac|mensage|cobranc|lista|tudo|status|clientes|pagos)/;
     if (/\b(para|pare|parar|cancela|cancelar|interromp)\b/.test(t) && t.split(" ").length <= 3) {
       r.acao = "parar";
+    } else if (busca && !generico.test(busca[1].trim())) {
+      r.acao = "procurar_cliente";
+      r.cliente = busca[1].trim();
     } else if (/\b(ajuda|help|comandos|o que (voce|vc) faz)\b/.test(t)) {
       r.acao = "ajuda";
     } else if (/\b(atualiz|altera|marca|coloca|muda|passa|poe|bota)/.test(t) &&
-               /\b(inadimpl|status|vencid|atrasad)/.test(t) && !/\bpago/.test(t) && !/asaas/.test(t)) {
+               /\b(inadimpl|status|vencid|atrasad|renova)/.test(t) && !/\bpago/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos";
+    } else if (/\b(renovac|renovar|renovaco)/.test(t) && !/asaas/.test(t)) {
       r.acao = "status_vencidos";
     } else if (/\b(atualiz|altera|marca|coloca|muda|empurra)/.test(t) &&
                /\b(pago|pagos|data|vencimento|porcentagem|clickup)/.test(t)) {
@@ -200,9 +209,30 @@
     return r;
   }
 
+  /**
+   * Quão bem o nome da tarefa combina com o que a pessoa digitou (0 = nada).
+   * Tolera acento, maiúscula, ordem das palavras e pedaço de palavra ("pedrinho" acha "Pedrinho Brito").
+   */
+  function pontuarNome(nomeTarefa, busca) {
+    const n = semAcento(nomeTarefa).replace(/[^a-z0-9 ]+/g, " ");
+    const b = semAcento(busca).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!b) return 0;
+    if (n.includes(b)) return 100 + b.length;
+    const pal = b.split(" ").filter((w) => w.length >= 3 && !PALAVRAS_GENERICAS.has(w));
+    if (!pal.length) return 0;
+    const palN = n.split(/\s+/);
+    let soma = 0;
+    for (const w of pal) {
+      if (palN.includes(w)) soma += 20;
+      else if (palN.some((x) => x.startsWith(w) || (w.length >= 5 && x.includes(w)))) soma += 12;
+      else return 0;                       // toda palavra digitada precisa aparecer
+    }
+    return soma;
+  }
+
   const Regras = {
     semAcento, lerData, lerDataLista, somarDias, dataBr, maisUmMes, hoje, termosDeBusca, palavrasReserva, primeiroNome,
-    classificarSituacao, escolherCobranca, montarMensagem, interpretarPalavrasChave, ACOES,
+    classificarSituacao, escolherCobranca, montarMensagem, interpretarPalavrasChave, ACOES, pontuarNome,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Regras;
   raiz.Regras = Regras;

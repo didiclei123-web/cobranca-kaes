@@ -97,7 +97,11 @@ with sync_playwright() as pw:
     painel.press("#cmd", "Enter")
     esperar_fim()
     ab1 = estado_servidor()["aberturas"]["tarefas"] - ab0
-    plano1 = painel.evaluate("window.__painel.S.plano.map(p => [p.nome, p.valor_pagamento, p.nova_data, p._marcado])")
+    plano1todo = painel.evaluate("window.__painel.S.plano.map(p => [p.nome, p.valor_pagamento, p.nova_data, p._marcado, p.motivo])")
+    plano1 = [p for p in plano1todo if p[4] != "renovacao"]
+    ren1 = sorted(p[0].split(" ")[0] for p in plano1todo if p[4] == "renovacao")
+    checar(ren1 == ["ABPremiações", "Sortudo", "XyzPremios"], f"renovação: separou quem passou da Data de Renovação e está ATIVO: {ren1}")
+    checar(all(p[1] == "RENOVAR" and p[2] is None and p[3] for p in plano1todo if p[4] == "renovacao"), "renovação: RENOVAR, sem data, marcado")
     nomes1 = sorted(p[0].split(" ")[0] for p in plano1)
     checar(nomes1 == ["Campeões", "Lucas", "Paulo", "Sortudo", "XyzPremios"], f"etapa 1: separou os vencidos não marcados: {nomes1}")
     checar(all(p[1] == "INADIMPLENTE" and p[2] is None for p in plano1), "etapa 1: só INADIMPLENTE, sem mexer em data")
@@ -110,6 +114,10 @@ with sync_playwright() as pw:
     checar(t["a1"][2] == SF.br(SF.D(12)) and t["a2"][2] == SF.br(SF.D(7)), "etapa 1: datas não mudaram")
     checar(t["a7"][4] == "PAGO", "etapa 1: porcentagem (desmarcado) não foi alterado")
     checar(t["a8"][4] == "PAGO", "etapa 1: quem ainda não venceu não foi alterado")
+    checar(all(t[k][6] == "RENOVAR" for k in ("a1", "a6", "a8")), "renovação: Sortudo, XyzPremios e ABPremiações viraram RENOVAR")
+    checar(t["a2"][6] == "ATIVO" and t["a5"][6] == "ATIVO", "renovação: quem ainda não passou da Data de Renovação continua ATIVO")
+    checar(t["a7"][6] == "FINALIZADO" and t["a3"][6] == "RENOVAR", "renovação: FINALIZADO e RENOVAR ficaram como estavam")
+    checar(t["a1"][5] == SF.br(SF.D(5)), "renovação: a Data de Renovação não mudou")
 
     # ================= ETAPA 2: conferir no Asaas (pedido informal)
     painel.click("#abas button[data-aba=conversa]")
@@ -179,6 +187,26 @@ with sync_playwright() as pw:
                              timeout=60000)
     m = painel.evaluate("window.__painel.S.mensagens[0].texto")
     checar("20/11/2026" in m and SF.br(SF.D(12)) in m and "/i/c1fatura" in m, "mensagem sem juros com data original e nova")
+
+    # ================= procurar cliente
+    def pedir(frase, espera_js, limite=150000):
+        painel.click("#abas button[data-aba=conversa]")
+        n = painel.locator("#chat .bolha").count()
+        painel.fill("#cmd", frase)
+        painel.press("#cmd", "Enter")
+        painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
+        painel.wait_for_function("() => window.__painel.S.ocupado === false", timeout=limite)
+        return "\n".join(painel.locator("#chat .bolha").all_inner_texts()[n:])
+
+    novo = pedir("procura o Sortudo aí", None)
+    checar("Sortudo da Rifa - Marcos Dantas" in novo and "Status do Pagamento: INADIMPLENTE" in novo and "Status do Contrato: RENOVAR" in novo,
+           "procurar: mostra a ficha do ClickUp (pagamento e contrato atualizados)")
+    checar("Cobranças no Asaas" in novo and "Vencida" in novo and SF.br(SF.D(12)) in novo, "procurar: mostra as cobranças do Asaas")
+    checar("Mensagem da cobrança de " + SF.br(SF.D(12)) in novo, "procurar: oferece a mensagem da cobrança vencida")
+    novo = pedir("procura premios", None)
+    checar("clientes parecidos" in novo and "Qual deles" in novo, "procurar: com vários parecidos, pergunta qual")
+    novo = pedir("procura o Beltrano Inexistente", None)
+    checar("Não achei" in novo and "Procurar direto no Asaas" in novo, "procurar: quando não acha, avisa e oferece o Asaas")
 
     abas_trabalho = [p.url for p in ctx.pages if p.url.startswith(BASE)]
     checar(len(abas_trabalho) == 1, f"usou uma única aba de trabalho em todas as ações (abas: {len(abas_trabalho)})")

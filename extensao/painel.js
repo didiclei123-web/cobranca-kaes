@@ -146,22 +146,25 @@
 
   async function cmdStatusVencidos() {
     await trabalhar("Lendo vencimentos...", async (driver) => {
-      diz("Etapa 1: vou ler a lista do ClickUp e separar quem já passou do vencimento para marcar como INADIMPLENTE. " +
-          "Não olho o Asaas agora e não mudo nenhuma data.");
+      diz("Etapa 1: vou ler a lista do ClickUp e separar quem já passou do vencimento (→ INADIMPLENTE) " +
+          "e quem já passou da Data de Renovação (→ contrato RENOVAR). Não olho o Asaas agora e não mudo nenhuma data.");
       const r = await M.prepararStatusVencidos(driver, Arm, { avisar: registro, progresso, cancelado: () => S.cancelar });
       S.plano = r.plano;
       S.planoEstado = { resultados: [], porcentagem: [], atualizados: [], data: r.dia };  // não mistura com a conferência
       renderAtualizar();
-      const normais = r.plano.filter((p) => p.marcado_padrao).length;
-      const porc = r.plano.length - normais;
+      const renov = r.plano.filter((p) => p.motivo === "renovacao").length;
+      const normais = r.plano.filter((p) => p.marcado_padrao && p.motivo !== "renovacao").length;
+      const porc = r.plano.filter((p) => !p.marcado_padrao).length;
       if (!r.plano.length) {
-        diz(`Nenhum vencido para marcar. ${r.jaInadimplentes.length ? r.jaInadimplentes.length + " já estão como INADIMPLENTE/CRÍTICO." : ""}\n` +
+        diz(`Nada vencido para marcar (nem vencimento nem renovação). ${r.jaInadimplentes.length ? r.jaInadimplentes.length + " já estão como INADIMPLENTE/CRÍTICO." : ""}\n` +
             "Próximo passo: 🔎 2. Conferir no Asaas.");
         return;
       }
       diz(`${normais} vencido(s) para marcar como INADIMPLENTE` +
           (porc ? ` e ${porc} de porcentagem (deixei desmarcado, porque normalmente não é atraso)` : "") +
           (r.jaInadimplentes.length ? `. ${r.jaInadimplentes.length} já estavam como INADIMPLENTE/CRÍTICO` : "") +
+          (r.conferiuRenovacao ? `.\n${renov} com a Data de Renovação vencida para marcar o contrato como RENOVAR` +
+             (r.jaRenovar.length ? ` (${r.jaRenovar.length} já estavam como RENOVAR/FINALIZADO)` : "") : "") +
           ".\nConfira na aba Atualizar e clique em Aplicar. Depois, rode 🔎 2. Conferir no Asaas para ver quem já pagou.");
       irPara("atualizar");
     });
@@ -199,10 +202,12 @@
   async function aplicarMarcados() {
     const marcados = S.plano.filter((it) => it._marcado && !it._feito);
     if (!marcados.length) { status("Nenhum marcado."); return; }
-    const mp = marcados.filter((m) => m.valor_pagamento === "PAGO").length, mi = marcados.length - mp;
-    if (!confirm(`Alterar ${marcados.length} tarefa(s) no ClickUp?\n\n` +
+    const mp = marcados.filter((m) => m.valor_pagamento === "PAGO").length;
+    const mr = marcados.filter((m) => m.motivo === "renovacao").length, mi = marcados.length - mp - mr;
+    if (!confirm(`Alterar ${marcados.length} item(ns) no ClickUp?\n\n` +
                  (mp ? `• ${mp}: Status do Pagamento = PAGO e vencimento +1 mês\n` : "") +
-                 (mi ? `• ${mi}: Status do Pagamento = INADIMPLENTE (data não muda)\n` : ""))) return;
+                 (mi ? `• ${mi}: Status do Pagamento = INADIMPLENTE (data não muda)\n` : "") +
+                 (mr ? `• ${mr}: Status do Contrato = RENOVAR (data não muda)\n` : ""))) return;
     await trabalhar("Atualizando ClickUp...", async (driver) => {
       let n = 0;
       const alvoEstado = S.planoEstado || S.estado;
@@ -276,10 +281,84 @@
     });
   }
 
+  // ------------------------------------------------------------ procurar cliente
+  async function cmdProcurar(busca) {
+    if (!busca) { diz("Qual cliente? Ex.: “procura o Marcos”."); return; }
+    await trabalhar("Procurando cliente...", async (driver) => {
+      const achados = await M.procurarNoClickup(driver, Arm, busca, { avisar: registro });
+      if (!achados.length) {
+        const caixa = el("div", {}, `Não achei “${busca}” na lista do ClickUp.`);
+        caixa.append(el("div", { className: "acoes" },
+          el("button", { className: "secundario", textContent: "Procurar direto no Asaas",
+                         onclick: () => buscarParaCliente(busca, null, false) })));
+        bolha("ela", caixa);
+        return;
+      }
+      const melhores = achados.filter((a) => a.pontos === achados[0].pontos);
+      if (melhores.length === 1 && (achados.length === 1 || achados[0].pontos >= 100 || achados[0].pontos > achados[1].pontos + 15)) {
+        await mostrarFicha(driver, achados[0]);
+        return;
+      }
+      const caixa = el("div", {}, `Achei ${achados.length} clientes parecidos com “${busca}”. Qual deles?`);
+      const acoes = el("div", { className: "acoes", style: "flex-direction:column" });
+      for (const t of achados.slice(0, 8)) {
+        acoes.append(el("button", { className: "secundario", textContent: `${t.nome}\n${t.status}`,
+          style: "white-space:pre-wrap", onclick: () => {
+            acoes.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+            trabalhar("Abrindo a ficha...", (d) => mostrarFicha(d, t));
+          } }));
+      }
+      caixa.append(acoes);
+      bolha("ela", caixa);
+    });
+  }
+
+  async function mostrarFicha(driver, t) {
+    const hoje = R.hoje();
+    const venceu = t.vencimento && t.vencimento < hoje;
+    const renovVenceu = t.renovacao && t.renovacao < hoje;
+    const linhasFicha = [
+      `📁 Status: ${t.status || "?"}`,
+      `📅 Vencimento: ${t.vencimento ? R.dataBr(t.vencimento) + (venceu ? " (já venceu)" : "") : "sem data"}`,
+      `💳 Status do Pagamento: ${t.status_pagamento || "—"}`,
+      `🔁 Data de Renovação: ${t.renovacao ? R.dataBr(t.renovacao) + (renovVenceu ? " (já passou)" : "") : "—"}`,
+      `📄 Status do Contrato: ${t.status_contrato || "—"}`,
+    ];
+    if (R.semAcento(t.porcentagem) === "sim") linhasFicha.push("📊 Porcentagem: SIM");
+    const avisos = [];
+    if (venceu && t.status_pagamento === "PAGO") avisos.push("Venceu e está como PAGO no ClickUp — confira o pagamento abaixo.");
+    if (renovVenceu && t.status_contrato === "ATIVO") avisos.push("A Data de Renovação já passou e o contrato está ATIVO.");
+    const caixa = el("div", {}, el("div", { className: "nome", textContent: t.nome }),
+      el("div", { className: "msg", textContent: linhasFicha.join("\n") + (avisos.length ? "\n\n⚠️ " + avisos.join("\n⚠️ ") : "") }));
+    caixa.append(el("div", { className: "acoes" }, link(t.url, "Abrir no ClickUp")));
+    bolha("ela", caixa);
+
+    registro(`Buscando as cobranças de ${t.nome} no Asaas...`);
+    const { linhas } = await M.cobrancasDoCliente(driver, Arm, t.nome);
+    if (!linhas.length) { diz(`Não achei cobranças de “${t.nome}” no Asaas. Se o nome lá for diferente, cadastre no quadro de nomes (⚙️).`); return; }
+    const naData = t.vencimento && linhas.find((l) => l.vencimento === t.vencimento);
+    const resumo = linhas.slice(0, 6).map((l) => `${l.vencimento === t.vencimento ? "👉 " : "• "}${R.dataBr(l.vencimento) || "?"} · ${l.valor} · ${l.situacao_lista || l.dica}`).join("\n");
+    const cx = el("div", {}, el("div", { className: "msg", textContent:
+      `Cobranças no Asaas (${linhas[0].cliente}):\n${resumo}` +
+      (t.vencimento ? (naData ? `\n\nNa data do vencimento (${R.dataBr(t.vencimento)}): ${naData.situacao_lista || naData.dica}.`
+                              : `\n\nNão há cobrança na data do vencimento (${R.dataBr(t.vencimento)}).`) : "") }));
+    const acoes = el("div", { className: "acoes" });
+    const vencida = linhas.find((l) => l.dica === "vencida");
+    if (vencida) {
+      acoes.append(el("button", { className: "primario", textContent: `✉️ Mensagem da cobrança de ${R.dataBr(vencida.vencimento)}`,
+        onclick: (ev) => { ev.target.disabled = true; gerarDaCobranca(R.primeiroNome(t.nome), vencida, null, false); } }));
+    }
+    acoes.append(el("button", { className: "secundario", textContent: "Escolher outra cobrança",
+      onclick: () => buscarParaCliente(linhas[0].termo || t.nome, null, false) }));
+    cx.append(acoes);
+    bolha("ela", cx);
+  }
+
   function ajuda() {
     diz("Posso:\n• ⏰ Etapa 1: marcar como INADIMPLENTE quem passou do vencimento (só pela data)\n" +
         "• 🔎 Etapa 2: conferir no Asaas quem pagou e preparar as atualizações (PAGO + nova data; INADIMPLENTE para quem não pagou)\n" +
-        "• ✉️ Gerar as mensagens de cobrança dos inadimplentes\n• 👤 Fazer a mensagem de um cliente específico\n\n" +
+        "• ✉️ Gerar as mensagens de cobrança dos inadimplentes\n• 👤 Fazer a mensagem de um cliente específico\n" +
+        "• 🔍 Procurar um cliente: “procura o Marcos”, “como tá o Pedrinho?”\n\n" +
         "Pode pedir do seu jeito, ex.: “quem tá devendo?”, “gera as mensagens”, “mensagem pro Marcos, venceu 20/11/2026, sem juros”.");
   }
 
@@ -290,13 +369,13 @@
         S.ia = await LanguageModel.create({
           initialPrompts: [{ role: "system", content:
             'Converta pedidos em português para JSON {"acao","cliente","data_original","sem_juros"}. ' +
-            "acao: status_vencidos (marcar como inadimplente quem venceu, só pela data) | conferir (checar pagamentos no Asaas) | " +
-            "mensagens | atualizar | mensagem_cliente | ajuda | parar. " +
+            "acao: status_vencidos (marcar como inadimplente quem venceu e como renovar quem passou da renovação, só pelas datas) | conferir (checar pagamentos no Asaas) | " +
+            "mensagens | atualizar | mensagem_cliente | procurar_cliente (ver a ficha/situação de um cliente pelo nome) | ajuda | parar. " +
             "data_original no formato dd/mm/aaaa ou null. Responda só o JSON." }],
         });
       }
     } catch (e) { S.ia = null; }
-    $("#modoIA").textContent = S.ia ? "Entendendo pedidos com a IA do Edge ✓" : "Entendendo pedidos por palavras-chave";
+    $("#modoIA").textContent = S.ia ? "Entendendo pedidos com a IA do navegador ✓" : "Entendendo pedidos por palavras-chave";
   }
 
   async function interpretar(texto) {
@@ -311,6 +390,7 @@
 
   async function executar(cmd, textoOriginal) {
     switch (cmd.acao) {
+      case "procurar_cliente": return cmdProcurar(cmd.cliente);
       case "status_vencidos": return cmdStatusVencidos();
       case "conferir": return cmdConferir();
       case "mensagens": return cmdMensagens();
@@ -390,11 +470,13 @@
       const cb = el("input", { type: "checkbox", checked: it._marcado, disabled: !!it._feito });
       cb.onchange = () => { it._marcado = cb.checked; };
       const res = it._resultado ? el("div", { className: it._feito ? "res-ok" : "res-erro", textContent: it._resultado }) : "";
-      const desc = it.valor_pagamento === "INADIMPLENTE"
+      const desc = it.motivo === "renovacao"
+        ? `renovação venceu em ${R.dataBr(it.vencimento)} · Status do Contrato → RENOVAR (hoje: ${it.antes || "sem valor"})`
+        : it.valor_pagamento === "INADIMPLENTE"
         ? `${{ venceu: "venceu", venceu_porcentagem: "venceu · Porcentagem = SIM", inadimplente: "não pagou no Asaas" }[it.motivo] || it.motivo}` +
           ` · marcar INADIMPLENTE (hoje: ${it.antes || "sem valor"}) · vencimento ${R.dataBr(it.vencimento)} mantido`
         : `${it.motivo === "pago" ? "pagou no Asaas" : "porcentagem"} · PAGO · ${R.dataBr(it.vencimento)} → ${R.dataBr(it.nova_data)}`;
-      const cor = it.valor_pagamento === "INADIMPLENTE" ? "inadimplente" : it.motivo === "pago" ? "pago" : "porcentagem";
+      const cor = it.motivo === "renovacao" ? "aguardando" : it.valor_pagamento === "INADIMPLENTE" ? "inadimplente" : it.motivo === "pago" ? "pago" : "porcentagem";
       lista.append(el("div", { className: "cartao item-up c-" + cor }, cb,
         el("div", {}, el("div", { className: "nome", textContent: it.nome }),
           el("div", { className: "det", textContent: desc }), res)));

@@ -49,14 +49,17 @@
   }
 
   /** Rola a tabela para o lado até a coluna 'nome' aparecer e devolve o data-field dela. */
-  function pgPrepararColuna(nome) {
+  function pgPrepararColuna(nome, passo) {
     const cab = [...document.querySelectorAll("cu-data-table-header-cell")]
       .find((h) => (h.innerText || "").trim().split("\n")[0].trim().toLowerCase() === nome.toLowerCase());
     const horiz = [...document.querySelectorAll("div")].find((e) => e.scrollWidth > e.clientWidth + 100 &&
       /(auto|scroll)/.test(getComputedStyle(e).overflowX));
     if (!cab) {
-      if (horiz) { horiz.scrollLeft = horiz.scrollWidth; }
-      return { achou: false, rolou: !!horiz };
+      // a coluna não está desenhada: anda a tabela para o lado aos poucos (as colunas só aparecem quando visíveis)
+      if (!horiz) return { achou: false, rolou: false, fim: true };
+      const max = horiz.scrollWidth - horiz.clientWidth;
+      horiz.scrollLeft = Math.min(max, (passo || 0) * Math.max(200, Math.floor(horiz.clientWidth * 0.7)));
+      return { achou: false, rolou: true, fim: horiz.scrollLeft >= max - 2 };
     }
     cab.scrollIntoView({ block: "nearest", inline: "center" });
     const r = cab.getBoundingClientRect();
@@ -82,7 +85,12 @@
         else if (links.length > 1) break;
         el = el.parentElement;
       }
-      if (a) saida.push({ url: a.href, valor: (c.innerText || "").trim() });
+      if (a) {
+        const b = c.querySelector("button[aria-label]");
+        const rot = b ? b.getAttribute("aria-label") : "";
+        const valor = /^data de [^:]+:/i.test(rot) ? rot.replace(/^[^:]*:\s*/, "") : (c.innerText || "").trim();
+        saida.push({ url: a.href, valor });
+      }
     }
     return saida;
   }
@@ -146,11 +154,11 @@
       e.getAttribute("aria-label").toLowerCase().includes("campo personalizado"));
   }
 
-  /** Centro (na tela) do campo Status do Pagamento, já rolado para aparecer. */
-  function pgPontoCampoPagamento() {
+  /** Centro (na tela) de um campo da tarefa (ex.: "Status do Pagamento"), já rolado para aparecer. */
+  function pgPontoCampo(nome) {
     const painel = document.querySelector('[data-test="view-task__body"]');
     const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
-      e.getAttribute("aria-label").toLowerCase().includes("campo personalizado status do pagamento"));
+      e.getAttribute("aria-label").toLowerCase().includes(("campo personalizado " + nome).toLowerCase()));
     if (!el) return null;
     el.scrollIntoView({ block: "center" });
     const r = el.getBoundingClientRect();
@@ -165,10 +173,10 @@
     return r.width ? { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 } : null;
   }
 
-  function pgClicarCampoPagamento() {
+  function pgClicarCampo(nome) {
     const painel = document.querySelector('[data-test="view-task__body"]');
     const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
-      e.getAttribute("aria-label").toLowerCase().includes("campo personalizado status do pagamento"));
+      e.getAttribute("aria-label").toLowerCase().includes(("campo personalizado " + nome).toLowerCase()));
     if (!el) return false;
     el.click();
     return true;
@@ -225,6 +233,12 @@
     if (t.startsWith("PAGO")) return "PAGO";
     if (t.startsWith("INADIMPLENTE")) return "INADIMPLENTE";
     if (t.startsWith("CRITICO")) return "CRÍTICO";
+    return "";
+  }
+
+  function normalizarContrato(txt) {
+    const t = R.semAcento(txt).toUpperCase();
+    for (const v of ["ATIVO", "RENOVAR", "FINALIZADO"]) if (t.startsWith(v)) return v;
     return "";
   }
 
@@ -378,10 +392,16 @@
     async lerColuna(nome) {
       await this.exec(pgRolarTopo);
       await esperarMs(400);
-      let prep = (await this.exec(pgPrepararColuna, [nome])) || {};
-      for (let i = 0; i < 3 && !prep.campo && (prep.achou || prep.rolou); i++) {
-        await esperarMs(900);                       // colunas da direita aparecem depois de rolar
-        prep = (await this.exec(pgPrepararColuna, [nome])) || {};
+      await this.exec(pgRolarParaEsquerda);
+      await esperarMs(400);
+      // procura o título da coluna andando a tabela para o lado; achando, espera as células aparecerem
+      let prep = (await this.exec(pgPrepararColuna, [nome, 0])) || {};
+      let esperasCelula = 0;
+      for (let passo = 1; passo < 25 && !prep.campo; passo++) {
+        if (prep.achou && ++esperasCelula > 3) break;   // título achado, mas as células não vieram
+        if (!prep.achou && (!prep.rolou || prep.fim)) break;  // já varreu até o fim
+        await esperarMs(prep.achou ? 900 : 600);
+        prep = (await this.exec(pgPrepararColuna, [nome, prep.achou ? passo - 1 : passo])) || {};
       }
       if (!prep.campo) return null;
       const valores = new Map();
@@ -419,11 +439,15 @@
       const porc = await this.lerColuna("Porcentagem");
       if (!porc) this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
       const pag = await this.lerColuna("Status do Pagamento");
+      const renov = await this.lerColuna("Data de Renovação");
+      const contrato = renov ? await this.lerColuna("Status do Contrato") : null;
+      if (!renov || !contrato) this.avisar("Não achei as colunas Data de Renovação / Status do Contrato na lista; não vou conferir renovações.");
       await this.exec(pgRolarParaEsquerda);
 
-      const alvo = new Set(statusAlvo.map(R.semAcento));
+      const todos = !statusAlvo;                       // null = todos os status (usado na busca de cliente)
+      const alvo = new Set((statusAlvo || []).map(R.semAcento));
       const hojeIso = R.hoje();
-      const tarefas = [...achadas.values()].filter((t) => alvo.has(R.semAcento(t.status))).map((t) => {
+      const tarefas = [...achadas.values()].filter((t) => todos || alvo.has(R.semAcento(t.status))).map((t) => {
         const d = t.venc_texto == null ? { desconhecida: true } : R.lerDataLista(t.venc_texto, hojeIso);
         return {
           nome: t.nome, url: t.url, status: t.status,
@@ -431,9 +455,15 @@
           vencimento_conhecido: !d.desconhecida,
           porcentagem: porc && porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
           status_pagamento: pag && pag.has(t.url) ? normalizarPagamento(pag.get(t.url)) : null,
+          ...(() => {
+            if (!renov || !contrato) return {};                         // colunas não existem: não confere renovação
+            const dr = renov.has(t.url) ? R.lerDataLista(renov.get(t.url), hojeIso) : { desconhecida: true };
+            return { renovacao: dr.data || null, renovacao_conhecida: !dr.desconhecida,
+                     status_contrato: contrato.has(t.url) ? normalizarContrato(contrato.get(t.url)) : null };
+          })(),
         };
       });
-      for (const s of statusAlvo) {
+      for (const s of statusAlvo || []) {
         if (!tarefas.some((t) => R.semAcento(t.status) === R.semAcento(s))) {
           this.avisar(`! Nenhuma tarefa no status "${s}" (o grupo está recolhido ou vazio?)`);
         }
@@ -459,11 +489,14 @@
       await this.abrirTarefa(url);
       const porcentagem = await this.exec(pgCampo, ["Porcentagem"]);
       const status_pagamento = await this.exec(pgCampo, ["Status do Pagamento"]);
+      const renovacao = R.lerData(await this.exec(pgCampo, ["Data de Renovação"]));
+      const status_contrato = normalizarContrato(await this.exec(pgCampo, ["Status do Contrato"]));
       const { valor } = await this.lerVencimentoAberto();
-      return { vencimento: R.lerData(valor), porcentagem: porcentagem || "", status_pagamento: status_pagamento || "" };
+      return { vencimento: R.lerData(valor), porcentagem: porcentagem || "", status_pagamento: status_pagamento || "",
+               renovacao, renovacao_conhecida: true, status_contrato };
     }
 
-    async alterarTarefa(url, novaIso, marcarPago) {
+    async alterarTarefa(url, novaIso, marcarPago, campo = "Status do Pagamento") {
       await this.abrirTarefa(url);
       const problemas = [];
       if (novaIso) {
@@ -480,21 +513,24 @@
           if (R.lerData(valor) !== novaIso) problemas.push(`a data ficou ${valor || "?"} em vez de ${R.dataBr(novaIso)}`);
         }
       }
-      // marcarPago: true = "PAGO" (compatível), ou o texto da opção ("PAGO", "INADIMPLENTE")
+      // marcarPago: true = "PAGO" (compatível), ou o texto da opção ("PAGO", "INADIMPLENTE", "RENOVAR"...)
       const opcao = marcarPago === true ? "PAGO" : marcarPago || null;
-      const atual = normalizarPagamento(await this.exec(pgCampo, ["Status do Pagamento"]));
+      const norm = campo === "Status do Contrato" ? normalizarContrato : normalizarPagamento;
+      const atual = norm(await this.exec(pgCampo, [campo]));
       if (opcao && opcao === "INADIMPLENTE" && atual === "CRÍTICO") {
         this.avisar("Já estava CRÍTICO; não rebaixei para INADIMPLENTE.");
+      } else if (opcao && campo === "Status do Contrato" && atual === "FINALIZADO") {
+        this.avisar("Contrato FINALIZADO; não mudei para RENOVAR.");
       } else if (opcao && atual !== opcao) {
-        const pc = await this.esperar(pgPontoCampoPagamento, [], 10);
+        const pc = await this.esperar(pgPontoCampo, [campo], 10);
         if (!pc) {
-          problemas.push("não achei o campo Status do Pagamento");
+          problemas.push(`não achei o campo ${campo}`);
         } else {
           await esperarMs(400);
-          await this.cliqueReal((await this.exec(pgPontoCampoPagamento)) || pc);
+          await this.cliqueReal((await this.exec(pgPontoCampo, [campo])) || pc);
           let po = await this.esperar(pgPontoOpcao, [opcao], 6);
           if (!po) {                                        // menu não abriu: tenta o clique comum
-            await this.exec(pgClicarCampoPagamento);
+            await this.exec(pgClicarCampo, [campo]);
             po = await this.esperar(pgPontoOpcao, [opcao], 6);
           }
           if (!po) {
@@ -507,8 +543,8 @@
               const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
                 e.getAttribute("aria-label").toLowerCase().includes(("campo personalizado " + nome).toLowerCase()));
               return !!el && el.getAttribute("aria-label").toUpperCase().endsWith(alvoTxt);
-            }, ["Status do Pagamento", opcao], 8);
-            if (!ok) problemas.push(`Status do Pagamento não ficou ${opcao}`);
+            }, [campo, opcao], 8);
+            if (!ok) problemas.push(`${campo} não ficou ${opcao}`);
           }
         }
       }

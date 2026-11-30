@@ -23,22 +23,22 @@ def br(d, curto=False):
     return d.strftime("%d/%m/%y" if curto else "%d/%m/%Y")
 
 
-TAREFAS = {  # id: nome, status, vencimento, porcentagem, status_pagamento
-    "a1": ["Sortudo da Rifa - Marcos Dantas", "renovação encaminhada", D(12), "", "PAGO"],
-    "a2": ["Paulo Vítor Souza Lima - Paulo Som", "para renovar", D(7), "", "PAGO"],
-    "a3": ["Zeca Premios - Davi Alves Barros", "para renovar", D(38), "", "INADIMPLENTE"],
-    "a4": ["[Luiz Augusto] Mateus Moura Viana [Mensalista]", "para renovar", D(7), "", "INADIMPLENTE"],
-    "a5": ["Lucas show premiações", "mensalistas - ativos", D(2), "", "PAGO"],
-    "a6": ["XyzPremios - Anderson Silva Gomes", "mensalistas - ativos", D(7), "", "PAGO"],
-    "a7": ["Campeões da Pista - Daniel Alves de Souza Filho", "mensalistas - ativos", D(12), "SIM", "PAGO"],
-    "a8": ["ABPremiações - Leandro Lopes", "mensalistas - ativos", D(-13), "SIM", "PAGO"],
-    "a9": ["Fulano Premios", "mensalistas - ativos", None, "", ""],
+TAREFAS = {  # id: nome, status, vencimento, porcentagem, status_pagamento, data_renovacao, status_contrato
+    "a1": ["Sortudo da Rifa - Marcos Dantas", "renovação encaminhada", D(12), "", "PAGO", D(5), "ATIVO"],
+    "a2": ["Paulo Vítor Souza Lima - Paulo Som", "para renovar", D(7), "", "PAGO", D(-40), "ATIVO"],
+    "a3": ["Zeca Premios - Davi Alves Barros", "para renovar", D(38), "", "INADIMPLENTE", D(60), "RENOVAR"],
+    "a4": ["[Luiz Augusto] Mateus Moura Viana [Mensalista]", "para renovar", D(7), "", "INADIMPLENTE", None, ""],
+    "a5": ["Lucas show premiações", "mensalistas - ativos", D(2), "", "PAGO", D(-100), "ATIVO"],
+    "a6": ["XyzPremios - Anderson Silva Gomes", "mensalistas - ativos", D(7), "", "PAGO", D(1), "ATIVO"],
+    "a7": ["Campeões da Pista - Daniel Alves de Souza Filho", "mensalistas - ativos", D(12), "SIM", "PAGO", D(140), "FINALIZADO"],
+    "a8": ["ABPremiações - Leandro Lopes", "mensalistas - ativos", D(-13), "SIM", "PAGO", D(30), "ATIVO"],
+    "a9": ["Fulano Premios", "mensalistas - ativos", None, "", "", None, ""],
 }
 # muitas tarefas em outros status, para forçar a rolagem da lista
 for i in range(30):
-    TAREFAS[f"z{i}"] = [f"Cliente Pausado {i:02d}", "pausado", D(40), "", "PAGO"]
+    TAREFAS[f"z{i}"] = [f"Cliente Pausado {i:02d}", "pausado", D(40), "", "PAGO", D(200), "ATIVO"]
 for i in range(6):
-    TAREFAS[f"m{i}"] = [f"Mensalista em dia {i}", "mensalistas - ativos", D(-20 - i), "", "PAGO"]
+    TAREFAS[f"m{i}"] = [f"Mensalista em dia {i}", "mensalistas - ativos", D(-20 - i), "", "PAGO", D(-200), "ATIVO"]
 
 COBRANCAS = [  # id, cliente, valor, vencimento, situacao, icone
     ["c1", "ALFA PROMOCOES LTDA - Sortudo/Sortudo - Marcos", "R$ 4.000,00", D(12), "Vencida", "x-filled"],
@@ -100,6 +100,8 @@ function conteudo(t, campo){
   if (campo==='cf_porc') return '<cu-labels-cell data-field="cf_porc">'+(t.porc||'–')+'</cu-labels-cell>';
   if (campo==='status') return '<div data-field="status">'+t.status.toUpperCase()+'</div>';
   if (campo==='cf_pag') return '<div data-field="cf_pag">'+(t.pag||'–')+'</div>';
+  if (campo==='cf_contrato') return '<div data-field="cf_contrato">'+(t.contrato||'–')+'</div>';
+  if (campo==='cf_renov') return '<cu-date-cell data-field="cf_renov"><div>'+(t.renov?'<button aria-label="Data de Renovação: '+t.renov+'">'+t.renov+'</button>':'')+'</div></cu-date-cell>';
   return '<div data-field="'+campo+'">–</div>';
 }
 function desenhar(){
@@ -144,7 +146,9 @@ PAG_TAREFA = """<!doctype html><meta charset=utf-8><title>__NOME__</title>
 </div>
 <template id=tplCampos>
  <div aria-label="__ROT_PORC__" data-test="dropdown-labels-menu__toggle">__PORC__</div>
- <div id=pag aria-label="__ROT_PAG__" data-test="custom-field-type-dropdown__dropdown-toggle" style="display:inline-block;padding:6px 20px;border:1px solid #888">__PAG__</div>
+ <div aria-label="__ROT_RENOV__">__RENOV__</div>
+ <div class=dd data-campo="Status do Pagamento" data-api="pago" data-opcoes="–,PAGO,INADIMPLENTE,CRÍTICO" aria-label="__ROT_PAG__" data-test="custom-field-type-dropdown__dropdown-toggle" style="display:inline-block;padding:6px 20px;border:1px solid #888;margin:4px">__PAG__</div>
+ <div class=dd data-campo="Status do Contrato" data-api="contrato" data-opcoes="–,ATIVO,RENOVAR,FINALIZADO" aria-label="__ROT_CONTRATO__" data-test="custom-field-type-dropdown__dropdown-toggle" style="display:inline-block;padding:6px 20px;border:1px solid #888;margin:4px">__CONTRATO__</div>
 </template>
 <script>
 const ID = "__ID__";
@@ -166,16 +170,17 @@ if (btn) btn.addEventListener('click', () => {
 // igual ao ClickUp real: os campos personalizados só aparecem alguns segundos depois
 setTimeout(() => {
  document.getElementById('campos').innerHTML = document.getElementById('tplCampos').innerHTML;
- document.getElementById('pag').addEventListener('click', () => {
-  document.getElementById('menu').innerHTML = ['–','PAGO','INADIMPLENTE','CRÍTICO'].map(o =>
+ document.querySelectorAll('.dd').forEach(dd => dd.addEventListener('click', () => {
+  const menu = document.getElementById('menu');
+  menu.innerHTML = dd.dataset.opcoes.split(',').map(o =>
     '<cu-select-option role=option style="display:block;padding:6px" data-test="custom-fields__select-menu_dropdown-item-'+o+'">'+o+'</cu-select-option>').join('');
-  document.querySelectorAll('#menu [role=option]').forEach(o => o.addEventListener('click', async (e) => {
+  menu.querySelectorAll('[role=option]').forEach(o => o.addEventListener('click', async (e) => {
     if (!e.isTrusted) return;                // igual ao ClickUp: ignora clique "simulado" na opção
-    const v = o.textContent; await fetch('/api/pago?id='+ID+'&v='+encodeURIComponent(v));
-    const pg = document.getElementById('pag'); pg.setAttribute('aria-label','Campo personalizado Status do Pagamento. '+v); pg.textContent=v;
-    document.getElementById('menu').innerHTML='';
+    const v = o.textContent; await fetch('/api/'+dd.dataset.api+'?id='+ID+'&v='+encodeURIComponent(v));
+    dd.setAttribute('aria-label','Campo personalizado '+dd.dataset.campo+'. '+v); dd.textContent=v;
+    menu.innerHTML='';
   }));
- });
+ }));
 }, 3500);
 </script>"""
 
@@ -220,13 +225,13 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/clickup/lista":
-            lista = [{"id": k, "nome": v[0], "status": v[1], "rotulo": rotulo_clickup(k, v[2]), "porc": v[3], "pag": v[4],
+            lista = [{"id": k, "nome": v[0], "status": v[1], "rotulo": rotulo_clickup(k, v[2]), "porc": v[3], "pag": v[4], "renov": rotulo_clickup("", v[5]), "contrato": v[6],
                       "desc": i % 3 == 0} for i, (k, v) in enumerate(TAREFAS.items())]
             return self.responder(PAG_LISTA.replace("__TAREFAS__", json.dumps(lista, ensure_ascii=False)))
         if u.path.startswith("/clickup/t/"):
             tid = u.path.rsplit("/", 1)[1]
             ABERTURAS["tarefas"] += 1
-            nome, st, venc, porc, pag = TAREFAS[tid]
+            nome, st, venc, porc, pag, renov, contrato = TAREFAS[tid]
             botao = ('<button id=venc data-test="task-dates-display-button"><svg><use href="#cu3-icon-dateDue"></use></svg>'
                      f'<span>{br(venc)[:5]}</span></button>') if venc else ""
             return self.responder(PAG_TAREFA.replace("__NOME__", nome).replace("__ID__", tid)
@@ -236,7 +241,13 @@ class H(BaseHTTPRequestHandler):
                                   .replace("__PORC__", porc or "–")
                                   .replace("__ROT_PAG__", f"Campo personalizado Status do Pagamento. {pag}" if pag
                                            else "Definir valor para o campo personalizado Status do Pagamento")
-                                  .replace("__PAG__", pag or "–"))
+                                  .replace("__PAG__", pag or "–")
+                                  .replace("__ROT_RENOV__", f"Campo personalizado Data de Renovação. {renov.day}/{renov.month}/{renov.strftime('%y')}"
+                                           if renov else "Definir valor para o campo personalizado Data de Renovação")
+                                  .replace("__RENOV__", br(renov) if renov else "–")
+                                  .replace("__ROT_CONTRATO__", f"Campo personalizado Status do Contrato. {contrato}" if contrato
+                                           else "Definir valor para o campo personalizado Status do Contrato")
+                                  .replace("__CONTRATO__", contrato or "–"))
         if u.path == "/api/data":
             d, m, a = q["v"].split("/")
             nova = date(2000 + int(a) if len(a) == 2 else int(a), int(m), int(d))
@@ -247,8 +258,13 @@ class H(BaseHTTPRequestHandler):
             TAREFAS[q["id"]][4] = q["v"]
             ALTERACOES.append(("pago", q["id"], q["v"]))
             return self.responder("ok", "text/plain")
+        if u.path == "/api/contrato":
+            TAREFAS[q["id"]][6] = q["v"]
+            ALTERACOES.append(("contrato", q["id"], q["v"]))
+            return self.responder("ok", "text/plain")
         if u.path == "/api/estado":
-            return self.responder(json.dumps({"tarefas": {k: [v[0], v[1], br(v[2]) if v[2] else None, v[3], v[4]]
+            return self.responder(json.dumps({"tarefas": {k: [v[0], v[1], br(v[2]) if v[2] else None, v[3], v[4],
+                                                               br(v[5]) if v[5] else None, v[6]]
                                                           for k, v in TAREFAS.items()}, "alteracoes": ALTERACOES, "aberturas": ABERTURAS},
                                              ensure_ascii=False), "application/json")
         if u.path == "/payment/list":

@@ -43,21 +43,31 @@ checar(c.acao === "mensagem_cliente" && c.cliente === "anderson" && c.data_origi
   "mensagem para cliente: " + JSON.stringify(c));
 checar(P("marca os pagos e muda a data no clickup").acao === "atualizar", "comando atualizar");
 checar(P("para").acao === "parar", "comando parar");
+for (const [frase, nome] of [["procura o Marcos", "marcos"], ["procura o Pedrinho aí", "pedrinho"], ["como tá o Mateus?", "mateus"],
+                             ["ficha do Zeca", "zeca"], ["me mostra o Moto Show", "moto show"], ["acha a Gigante Premios", "gigante premios"]]) {
+  const r = P(frase);
+  checar(r.acao === "procurar_cliente" && r.cliente === nome, `procurar: "${frase}" -> ${r.acao} ${r.cliente}`);
+}
+checar(P("procura os vencidos").acao === "conferir", "procurar: 'os vencidos' não é nome de cliente");
+checar(R.pontuarNome("Pedrinho Bento - Pedro Bento", "pedrinho") > 0, "nome: pedaço do nome acha");
+checar(R.pontuarNome("Sortudo da Rifa - Marcos Dantas", "dantas marcos") > 0, "nome: ordem das palavras não importa");
+checar(R.pontuarNome("Zeca Premios", "marcos") === 0, "nome: nome diferente não acha");
+checar(R.pontuarNome("Sortudo da Rifa - Marcos Dantas", "marcos") > R.pontuarNome("Sortudo da Rifa - Marcos Dantas", "marc"), "nome: palavra inteira vale mais");
 
 // ---------------------------------------------------------------- motor com navegador simulado
 const HOJE = R.hoje();
 const D = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return R.hoje(d); };
 
-const TAREFAS = [
-  ["Sortudo da Rifa - Marcos Dantas", "renovação encaminhada", D(12), "", "PAGO"],
-  ["Paulo Vítor Souza Lima - Paulo Som", "para renovar", D(7), "", "PAGO"],
-  ["Zeca Premios - Davi Alves Barros", "para renovar", D(38), "", "INADIMPLENTE"],
-  ["[Luiz Augusto] Mateus Moura Viana [Mensalista]", "para renovar", D(7), "", "INADIMPLENTE"],
-  ["Lucas show premiações", "mensalistas - ativos", D(2), "", "PAGO"],
-  ["XyzPremios - Anderson Silva Gomes", "mensalistas - ativos", D(7), "", "PAGO"],
-  ["Campeões da Pista - Daniel Alves de Souza Filho", "mensalistas - ativos", D(12), "SIM", "PAGO"],
-  ["ABPremiações - Leandro Lopes", "mensalistas - ativos", D(-13), "SIM", "PAGO"],
-  ["Fulano Premios", "mensalistas - ativos", null, "", ""],
+const TAREFAS = [  // nome, status, vencimento, porcentagem, status pagamento, data de renovação, status do contrato
+  ["Sortudo da Rifa - Marcos Dantas", "renovação encaminhada", D(12), "", "PAGO", D(5), "ATIVO"],
+  ["Paulo Vítor Souza Lima - Paulo Som", "para renovar", D(7), "", "PAGO", D(-40), "ATIVO"],
+  ["Zeca Premios - Davi Alves Barros", "para renovar", D(38), "", "INADIMPLENTE", D(60), "RENOVAR"],
+  ["[Luiz Augusto] Mateus Moura Viana [Mensalista]", "para renovar", D(7), "", "INADIMPLENTE", null, ""],
+  ["Lucas show premiações", "mensalistas - ativos", D(2), "", "PAGO", D(-100), "ATIVO"],
+  ["XyzPremios - Anderson Silva Gomes", "mensalistas - ativos", D(7), "", "PAGO", D(1), "ATIVO"],
+  ["Campeões da Pista - Daniel Alves de Souza Filho", "mensalistas - ativos", D(12), "SIM", "PAGO", D(140), "FINALIZADO"],
+  ["ABPremiações - Leandro Lopes", "mensalistas - ativos", D(-13), "SIM", "PAGO", D(30), "ATIVO"],
+  ["Fulano Premios", "mensalistas - ativos", null, "", "", null, ""],
 ];
 const ASAAS = [
   ["ALFA PROMOCOES LTDA - Sortudo/Sortudo - Marcos", "R$ 4.000,00", D(12), "Vencida"],
@@ -74,12 +84,12 @@ class DriverFalso {
   async loginClickup() {}
   async loginAsaas() {}
   async listarTarefasClickup(alvo) {
-    const a = new Set(alvo.map(R.semAcento));
-    return TAREFAS.map((x, i) => ({ nome: x[0], url: "t/" + i, status: x[1] })).filter((x) => a.has(R.semAcento(x.status)));
+    const a = alvo && new Set(alvo.map(R.semAcento));
+    return TAREFAS.map((x, i) => ({ nome: x[0], url: "t/" + i, status: x[1] })).filter((x) => !a || a.has(R.semAcento(x.status)));
   }
   async lerTarefa(url) {
     const x = TAREFAS[Number(url.split("/")[1])];
-    return { vencimento: x[2], porcentagem: x[3], status_pagamento: x[4] };
+    return { vencimento: x[2], porcentagem: x[3], status_pagamento: x[4], renovacao: x[5], renovacao_conhecida: true, status_contrato: x[6] };
   }
   async buscarCobrancas(termo) {
     const tt = R.semAcento(termo);
@@ -90,7 +100,7 @@ class DriverFalso {
     const x = ASAAS[l.indice];
     return { situacao: x[3], cliente: x[0], link: "https://www.asaas.com/i/" + l.indice, url_cobranca: "s" };
   }
-  async alterarTarefa(url, nova, pago) { this.alteracoes.push([url, nova, pago]); return []; }
+  async alterarTarefa(url, nova, pago, campo) { this.alteracoes.push([url, nova, pago, campo]); return []; }
 }
 
 class ArmFalso {
@@ -160,7 +170,8 @@ class ArmFalso {
         const x = TAREFAS[Number(t.url.split("/")[1])];
         if (x[0].startsWith("Zeca")) return { ...t, vencimento: null, vencimento_conhecido: false, porcentagem: "" }; // data estranha
         if (x[0].startsWith("Lucas")) return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: null }; // sem coluna
-        return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: x[3], status_pagamento: x[4] };
+        return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: x[3], status_pagamento: x[4],
+                 renovacao: x[5], renovacao_conhecida: true, status_contrato: x[6] };
       });
     }
     async lerTarefa(url) { this.abertas.push(url); return super.lerTarefa(url); }
@@ -187,16 +198,38 @@ class ArmFalso {
   const drv1 = new DriverFalso(), arm1 = new ArmFalso();
   const et1 = await Motor.prepararStatusVencidos(drv1, arm1);
   const nomes1 = et1.plano.map((p) => p.nome.split(" ")[0]).sort();
-  checar(JSON.stringify(nomes1) === JSON.stringify(["Campeões", "Lucas", "Paulo", "Sortudo", "XyzPremios"]),
-    "etapa 1: todos que venceram e não estão INADIMPLENTE: " + nomes1);
-  checar(et1.plano.every((p) => p.valor_pagamento === "INADIMPLENTE" && p.nova_data === null), "etapa 1: só INADIMPLENTE, sem mexer em data");
+  const nomes1b = et1.plano.filter((p) => p.motivo !== "renovacao").map((p) => p.nome.split(" ")[0]).sort();
+  checar(JSON.stringify(nomes1b) === JSON.stringify(["Campeões", "Lucas", "Paulo", "Sortudo", "XyzPremios"]),
+    "etapa 1: todos que venceram e não estão INADIMPLENTE: " + nomes1b);
+  checar(et1.plano.filter((p) => p.motivo !== "renovacao").every((p) => p.valor_pagamento === "INADIMPLENTE" && p.nova_data === null), "etapa 1: só INADIMPLENTE, sem mexer em data");
   checar(et1.plano.find((p) => p.nome.startsWith("Campeões")).marcado_padrao === false, "etapa 1: porcentagem vem desmarcado");
-  checar(et1.plano.filter((p) => p.marcado_padrao).length === 4, "etapa 1: 4 marcados por padrão");
+  checar(et1.plano.filter((p) => p.marcado_padrao && p.motivo !== "renovacao").length === 4, "etapa 1: 4 vencidos marcados por padrão");
   checar(et1.jaInadimplentes.length === 2, "etapa 1: Zeca e Mateus já estavam INADIMPLENTE");
-  checar(!et1.plano.some((p) => p.nome.startsWith("ABPremiações")) && !et1.plano.some((p) => p.nome.startsWith("Fulano")),
+  checar(!et1.plano.some((p) => p.nome.startsWith("ABPremiações") && p.motivo !== "renovacao") && !et1.plano.some((p) => p.nome.startsWith("Fulano")),
     "etapa 1: não mexe em quem ainda não venceu nem em quem não tem data");
+  const ren = et1.plano.filter((p) => p.motivo === "renovacao");
+  const nomesRen = ren.map((p) => p.nome.split(" ")[0]).sort();
+  checar(JSON.stringify(nomesRen) === JSON.stringify(["ABPremiações", "Sortudo", "XyzPremios"]),
+    "renovação: só quem passou da Data de Renovação e está ATIVO: " + nomesRen);
+  checar(ren.every((p) => p.campo === "Status do Contrato" && p.valor_pagamento === "RENOVAR" && p.nova_data === null && p.marcado_padrao),
+    "renovação: Status do Contrato = RENOVAR, sem mexer em data, marcado");
+  checar(et1.jaRenovar.length === 2, "renovação: RENOVAR e FINALIZADO ficam de fora (Zeca e Campeões)");
+  checar(et1.conferiuRenovacao === true, "renovação conferida");
   checar(drv1.alteracoes.length === 0, "etapa 1: só prepara, não altera nada sozinha");
+  const armR = new ArmFalso(); const drvR = new DriverFalso();
+  await Motor.aplicar(drvR, armR, { resultados: [], porcentagem: [], atualizados: [] }, ren);
+  checar(drvR.alteracoes.length === 3 && drvR.alteracoes.every((a) => a[2] === "RENOVAR" && a[3] === "Status do Contrato" && a[1] === null),
+    "aplicar renovação: muda o campo Status do Contrato para RENOVAR");
   checar(arm1.estado === null, "etapa 1: não apaga a última conferência");
+
+  // ---- procurar cliente
+  const drvP = new DriverFalso(), armP = new ArmFalso();
+  const achP = await Motor.procurarNoClickup(drvP, armP, "marcos");
+  checar(achP.length === 1 && achP[0].nome.startsWith("Sortudo"), "procurar: acha 1 cliente pelo primeiro nome");
+  const achV = await Motor.procurarNoClickup(drvP, armP, "premios");
+  checar(achV.length >= 3, `procurar: palavra comum traz vários para escolher (${achV.length})`);
+  const cobP = await Motor.cobrancasDoCliente(drvP, armP, achP[0].nome);
+  checar(cobP.linhas.length === 2 && cobP.linhas[0].vencimento > cobP.linhas[1].vencimento, "procurar: cobranças do Asaas, mais nova primeiro");
 
   let parou = false;
   try { await Motor.conferir(drv, arm, { cancelado: () => true }); } catch (e) { parou = e instanceof Motor.Cancelado; }

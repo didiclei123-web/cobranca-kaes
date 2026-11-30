@@ -83,7 +83,10 @@
       const venceu = t.vencimento && t.vencimento < dia;
       const faltaPorc = venceu && (t.porcentagem === null || t.porcentagem === undefined);
       const faltaPag = venceu && (t.status_pagamento === null || t.status_pagamento === undefined) && t.vencimento_conhecido !== undefined;
-      if (faltaData || faltaPorc || faltaPag) {
+      // renovação: só quando as colunas existem (renovacao_conhecida definido)
+      const faltaRenov = t.renovacao_conhecida === false ||
+        (t.renovacao && t.renovacao < dia && t.status_contrato === null);
+      if (faltaData || faltaPorc || faltaPag || faltaRenov) {
         try {
           Object.assign(t, await driver.lerTarefa(t.url));
           abertas++;
@@ -97,7 +100,8 @@
       else if (t.vencimento < dia) (R.semAcento(t.porcentagem) === "sim" ? porcentagem : vencidos).push(t);
     }
     if (abertas) avisar(`${abertas} tarefa(s) precisaram ser abertas para confirmar data, porcentagem ou status.`);
-    return { dia, tarefas, vencidos, porcentagem, semData };
+    const renovar = tarefas.filter((t) => t.renovacao && t.renovacao < dia);
+    return { dia, tarefas, vencidos, porcentagem, semData, renovar };
   }
 
   function normalizarPag(txt) {
@@ -124,7 +128,16 @@
                    nova_data: null, valor_pagamento: "INADIMPLENTE", antes: t.status_pagamento || "",
                    marcado_padrao: !porc });
     }
-    return { plano, jaInadimplentes: ja, semData: leitura.semData.map((t) => t.nome), dia: leitura.dia };
+    // renovação vencida -> Status do Contrato = RENOVAR (não mexe em RENOVAR nem FINALIZADO)
+    const jaRenovar = [];
+    for (const t of leitura.renovar) {
+      if (["RENOVAR", "FINALIZADO"].includes(t.status_contrato)) { jaRenovar.push(t); continue; }
+      plano.push({ nome: t.nome, url: t.url, motivo: "renovacao", vencimento: t.renovacao, nova_data: null,
+                   campo: "Status do Contrato", valor_pagamento: "RENOVAR", antes: t.status_contrato || "",
+                   marcado_padrao: true });
+    }
+    return { plano, jaInadimplentes: ja, jaRenovar, semData: leitura.semData.map((t) => t.nome), dia: leitura.dia,
+             conferiuRenovacao: leitura.tarefas.some((t) => t.renovacao_conhecida !== undefined) };
   }
 
   // ---------------------------------------------------------------- Etapa 2: Conferir no Asaas
@@ -265,7 +278,8 @@
       if (cancelado()) throw new Cancelado();
       let problemas;
       try {
-        problemas = await driver.alterarTarefa(item.url, item.nova_data, item.valor_pagamento || "PAGO");
+        problemas = await driver.alterarTarefa(item.url, item.nova_data, item.valor_pagamento || "PAGO",
+                                               item.campo || "Status do Pagamento");
       } catch (e) {
         problemas = [e.message];
       }
@@ -275,6 +289,37 @@
       }
       aoTerminarItem(item, problemas);
     }
+  }
+
+  // ---------------------------------------------------------------- Procurar cliente
+  /** Acha clientes no ClickUp (todos os status) pelo nome aproximado. Mais parecidos primeiro. */
+  async function procurarNoClickup(driver, arm, busca, { avisar = () => {} } = {}) {
+    await driver.loginClickup();
+    avisar(`Procurando "${busca}" na lista do ClickUp...`);
+    const tarefas = await driver.listarTarefasClickup(null);
+    return tarefas.map((t) => ({ ...t, pontos: R.pontuarNome(t.nome, busca) }))
+      .filter((t) => t.pontos > 0)
+      .sort((a, b) => b.pontos - a.pontos);
+  }
+
+  /** Cobranças do cliente no Asaas, usando o quadro de nomes e as partes do nome do ClickUp. */
+  async function cobrancasDoCliente(driver, arm, nomeClickup) {
+    const mapa = await arm.mapa();
+    await driver.loginAsaas();
+    const termos = [...R.termosDeBusca(nomeClickup, mapa), ...R.palavrasReserva(nomeClickup)];
+    for (const termo of termos.filter((t, i) => termos.findIndex((x) => R.semAcento(x) === R.semAcento(t)) === i)) {
+      const linhas = await driver.buscarCobrancas(termo);
+      if (linhas.length) {
+        linhas.forEach((l) => {
+          l.dica = l.situacao_lista
+            ? ({ pago: "paga", inadimplente: "vencida", aguardando: "aguardando" }[R.classificarSituacao(l.situacao_lista)] || l.situacao_lista)
+            : (l.icones || []).map((x) => DICAS_ICONE[x]).find(Boolean) || "outra";
+        });
+        linhas.sort((a, b) => String(b.vencimento).localeCompare(String(a.vencimento)));
+        return { termo, linhas };
+      }
+    }
+    return { termo: null, linhas: [] };
   }
 
   // ---------------------------------------------------------------- 4. Mensagem para um cliente
@@ -317,7 +362,7 @@
 
   const Motor = {
     conferir, lerClickup, prepararStatusVencidos, relatorioTexto, mensagensInadimplentes, planoAtualizacao, aplicar,
-    buscarCobrancasCliente, mensagemDaCobranca, localizarNoAsaas, cobrancaMaisProxima, MOTIVOS, DICAS_ICONE, Cancelado,
+    buscarCobrancasCliente, mensagemDaCobranca, procurarNoClickup, cobrancasDoCliente, localizarNoAsaas, cobrancaMaisProxima, MOTIVOS, DICAS_ICONE, Cancelado,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
   raiz.Motor = Motor;
