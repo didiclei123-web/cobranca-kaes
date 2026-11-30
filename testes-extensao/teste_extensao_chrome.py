@@ -75,6 +75,7 @@ with sync_playwright() as pw:
     # ---------------- conferir (pedido informal)
     painel.click("#abas button[data-aba=conversa]")
     painel.fill("#cmd", "e aí, quem tá devendo?")
+    inicio = time.time()
     painel.press("#cmd", "Enter")
     painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
     try:
@@ -97,6 +98,10 @@ with sync_playwright() as pw:
     link = por["Sortudo da Rifa - Marcos Dantas"]["cobrancas"][0]["link"]
     checar(link.endswith("/i/c1fatura"), "pegou o link da fatura: " + link)
     checar("inadimplente" in painel.inner_text("#chat"), "responde com o resumo na conversa")
+    ab = estado_servidor()["aberturas"]
+    print(f"     conferência levou {time.time() - inicio:.0f}s; abriu {ab['tarefas']} tarefa(s) e {ab['cobrancas']} cobrança(s)")
+    checar(ab["tarefas"] == 1, f"só abriu 1 tarefa (a da data estranha): {ab['tarefas']}")
+    checar(ab["cobrancas"] == 1, f"só abriu 1 cobrança (a vencida, para o link): {ab['cobrancas']}")
 
     # ---------------- mensagens
     painel.click("#atalhos button[data-cmd=mensagens]")

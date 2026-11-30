@@ -58,20 +58,29 @@
 
     const vencidos = [], porcentagem = [], semData = [];
     const total = Math.max(tarefas.length * 2, 1);
+    let abertas = 0;
     for (let i = 0; i < tarefas.length; i++) {
       checar();
       const t = tarefas[i];
       progresso(i + 1, total, `ClickUp: ${t.nome}`);
-      try {
-        Object.assign(t, await driver.lerTarefa(t.url));
-      } catch (e) {
-        avisar(`! Falha ao ler "${t.nome}": ${e.message}`);
-        continue;
+      // a lista já traz data e porcentagem; só abre a tarefa se faltou algo importante
+      const faltaData = t.vencimento_conhecido === false || t.vencimento === undefined;
+      const venceu = t.vencimento && t.vencimento < dia;
+      const faltaPorc = venceu && (t.porcentagem === null || t.porcentagem === undefined);
+      if (faltaData || faltaPorc) {
+        try {
+          Object.assign(t, await driver.lerTarefa(t.url));
+          abertas++;
+        } catch (e) {
+          avisar(`! Falha ao ler "${t.nome}": ${e.message}`);
+          continue;
+        }
       }
       if (!t.vencimento) semData.push(t);
       else if (t.vencimento < dia) (R.semAcento(t.porcentagem) === "sim" ? porcentagem : vencidos).push(t);
     }
 
+    if (abertas) avisar(`${abertas} tarefa(s) precisaram ser abertas para confirmar a data ou a porcentagem.`);
     avisar(`${vencidos.length} vencidos para conferir no Asaas, ${porcentagem.length} de porcentagem.`);
     if (vencidos.length) await driver.loginAsaas();
     const resultados = [];
@@ -95,9 +104,14 @@
       if (achado.status === "ok") {
         for (const l of achado.linhas) {
           checar();
-          const det = await driver.detalharCobranca(l);
-          r.cobrancas.push({ cliente: det.cliente || l.cliente, valor: l.valor, situacao: det.situacao,
-                             link: det.link || "", url: det.url_cobranca || "" });
+          const pelaLista = l.situacao_lista ? R.classificarSituacao(l.situacao_lista) : null;
+          if (pelaLista && pelaLista !== "inadimplente" && pelaLista !== "outro") {
+            r.cobrancas.push({ cliente: l.cliente, valor: l.valor, situacao: l.situacao_lista, link: "", url: "" });
+          } else {
+            const det = await driver.detalharCobranca(l);   // vencida: precisa do link da fatura
+            r.cobrancas.push({ cliente: det.cliente || l.cliente, valor: l.valor, situacao: det.situacao || l.situacao_lista,
+                               link: det.link || "", url: det.url_cobranca || "" });
+          }
           r.confirmar_nome = r.confirmar_nome || !!l.reserva;
         }
         const classes = r.cobrancas.map((c) => R.classificarSituacao(c.situacao));
@@ -205,7 +219,9 @@
         const k = [l.cliente, l.vencimento, l.valor].join("|");
         if (!vistos.has(k)) {
           vistos.add(k);
-          l.dica = (l.icones || []).map((x) => DICAS_ICONE[x]).find(Boolean) || "outra";
+          l.dica = l.situacao_lista
+            ? ({ pago: "paga", inadimplente: "vencida", aguardando: "aguardando" }[R.classificarSituacao(l.situacao_lista)] || l.situacao_lista)
+            : (l.icones || []).map((x) => DICAS_ICONE[x]).find(Boolean) || "outra";
           linhas.push(l);
         }
       }

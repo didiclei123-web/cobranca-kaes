@@ -135,6 +135,36 @@ class ArmFalso {
   m = await Motor.mensagemDaCobranca(drv, arm, "Marcos", venc, "20/11/2026", true);
   checar(m.texto.includes("sem cobrança de juros") && m.texto.includes("20/11/2026"), "mensagem sem juros");
 
+  // ---- versão rápida: dados vindos da lista, situação pelo ícone do Asaas
+  class DriverRapido extends DriverFalso {
+    constructor() { super(); this.abertas = []; this.detalhes = []; }
+    async listarTarefasClickup(alvo) {
+      const base = await super.listarTarefasClickup(alvo);
+      return base.map((t) => {
+        const x = TAREFAS[Number(t.url.split("/")[1])];
+        if (x[0].startsWith("Zeca")) return { ...t, vencimento: null, vencimento_conhecido: false, porcentagem: "" }; // data estranha
+        if (x[0].startsWith("Lucas")) return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: null }; // sem coluna
+        return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: x[3] };
+      });
+    }
+    async lerTarefa(url) { this.abertas.push(url); return super.lerTarefa(url); }
+    async buscarCobrancas(termo) {
+      return (await super.buscarCobrancas(termo)).map((l) => ({ ...l, situacao_lista: ASAAS[l.indice][3] + " em 01/01/2026" }));
+    }
+    async detalharCobranca(l) { this.detalhes.push(l.indice); return super.detalharCobranca(l); }
+  }
+  const rap = new DriverRapido(), arm2 = new ArmFalso();
+  const e2 = await Motor.conferir(rap, arm2);
+  const por2 = Object.fromEntries(e2.resultados.map((r) => [r.nome, r]));
+  checar(rap.abertas.length === 2, `rápida: abriu só 2 tarefas (data estranha + sem porcentagem): ${rap.abertas.length}`);
+  checar(por2["Zeca Premios - Davi Alves Barros"].classificacao === "pago", "rápida: data estranha resolvida abrindo a tarefa");
+  checar(por2["Paulo Vítor Souza Lima - Paulo Som"].classificacao === "pago", "rápida: pago pelo ícone");
+  checar(por2["Sortudo da Rifa - Marcos Dantas"].classificacao === "inadimplente", "rápida: inadimplente");
+  checar(JSON.stringify(rap.detalhes) === JSON.stringify([0]), `rápida: só abriu a cobrança vencida (${rap.detalhes})`);
+  checar(por2["Sortudo da Rifa - Marcos Dantas"].cobrancas[0].link.includes("asaas.com/i/0"), "rápida: link do inadimplente");
+  checar(JSON.stringify(e2.porcentagem.map((p) => p.nome)) === JSON.stringify(estado.porcentagem.map((p) => p.nome)), "rápida: mesma porcentagem");
+  checar(JSON.stringify(Object.keys(por2).sort()) === JSON.stringify(Object.keys(por).sort()), "rápida: mesmo resultado da lenta");
+
   let parou = false;
   try { await Motor.conferir(drv, arm, { cancelado: () => true }); } catch (e) { parou = e instanceof Motor.Cancelado; }
   checar(parou, "botão parar interrompe");

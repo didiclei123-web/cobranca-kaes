@@ -13,11 +13,85 @@
   // (cada uma precisa ser independente: nada de variáveis de fora)
 
   function pgTarefasVisiveis() {
+    // linha = primeiro "pai" do link que também contém outra célula de campo
+    const linhaDe = (a) => {
+      let el = a.parentElement;
+      while (el && el !== document.body) {
+        if (el.querySelector('[data-field]:not([data-field="name"])')) return el;
+        el = el.parentElement;
+      }
+      return null;
+    };
     return [...document.querySelectorAll('a[data-test="task-row-main__link"]')].map((a) => {
       const cel = a.closest("cu-task-name-cell");
       const m = cel ? cel.innerText.match(/Status atual:\s*([^\n]+)/) : null;
-      return { nome: a.innerText.split("\n")[0].trim(), url: a.href, status: m ? m[1].trim().toLowerCase() : "" };
+      const linha = linhaDe(a);
+      const dc = linha && linha.querySelector('cu-date-cell[data-field="dueDate"], [data-field="dueDate"]');
+      let venc = null;
+      if (dc) {
+        const b = dc.querySelector("button[aria-label]");
+        venc = b ? b.getAttribute("aria-label") : dc.innerText.trim();
+      }
+      return { nome: a.innerText.split("\n")[0].trim(), url: a.href, status: m ? m[1].trim().toLowerCase() : "",
+               venc_texto: venc };
     });
+  }
+
+  function pgRolarTopo() {
+    const links = document.querySelectorAll('a[data-test="task-row-main__link"]');
+    let el = links[0];
+    while (el && el !== document.body) {
+      if (el.scrollHeight > el.clientHeight + 20 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) { el.scrollTop = 0; return true; }
+      el = el.parentElement;
+    }
+    window.scrollTo(0, 0);
+    return true;
+  }
+
+  /** Rola a tabela para o lado até a coluna 'nome' aparecer e devolve o data-field dela. */
+  function pgPrepararColuna(nome) {
+    const cab = [...document.querySelectorAll("cu-data-table-header-cell")]
+      .find((h) => (h.innerText || "").trim().split("\n")[0].trim().toLowerCase() === nome.toLowerCase());
+    const horiz = [...document.querySelectorAll("div")].find((e) => e.scrollWidth > e.clientWidth + 100 &&
+      /(auto|scroll)/.test(getComputedStyle(e).overflowX));
+    if (!cab) {
+      if (horiz) { horiz.scrollLeft = horiz.scrollWidth; }
+      return { achou: false, rolou: !!horiz };
+    }
+    cab.scrollIntoView({ block: "nearest", inline: "center" });
+    const r = cab.getBoundingClientRect();
+    // célula (de qualquer linha) que fica embaixo do título; a mais sobreposta vence
+    let cel = null, melhor = 0;
+    for (const c of document.querySelectorAll("[data-field]")) {
+      if (c.closest("cu-data-table-header-cell") || c.getAttribute("data-field") === "name") continue;
+      const x = c.getBoundingClientRect();
+      const sobra = Math.min(x.right, r.right) - Math.max(x.left, r.left);
+      if (x.width > 0 && x.top >= r.bottom - 2 && sobra > melhor) { melhor = sobra; cel = c; }
+    }
+    return { achou: true, campo: cel ? cel.getAttribute("data-field") : null };
+  }
+
+  function pgValoresColuna(campo) {
+    const saida = [];
+    for (const c of document.querySelectorAll(`[data-field="${campo}"]`)) {
+      if (c.closest("cu-data-table-header-cell")) continue;
+      let el = c.parentElement, a = null;
+      while (el && el !== document.body && !a) {
+        const links = el.querySelectorAll('a[data-test="task-row-main__link"]');
+        if (links.length === 1) a = links[0];
+        else if (links.length > 1) break;
+        el = el.parentElement;
+      }
+      if (a) saida.push({ url: a.href, valor: (c.innerText || "").trim() });
+    }
+    return saida;
+  }
+
+  function pgRolarParaEsquerda() {
+    for (const e of document.querySelectorAll("div")) {
+      if (e.scrollWidth > e.clientWidth + 100 && /(auto|scroll)/.test(getComputedStyle(e).overflowX)) e.scrollLeft = 0;
+    }
+    return true;
   }
 
   function pgRolarLista() {
@@ -89,6 +163,8 @@
       indice: i,
       cols: [...r.querySelectorAll("atlas-table-col")].map((c) => c.innerText.trim().replace(/\s+/g, " ")),
       icones: [...r.querySelectorAll("atlas-icon")].map((x) => x.getAttribute("name") || ""),
+      dicas: [...r.querySelectorAll("atlas-icon[tooltip]")].map((x) => x.getAttribute("tooltip") || "")
+        .filter((t) => t && !/visualizar|cliente/i.test(t)),
     })).filter((x) => x.cols.length >= 5 && /\d{2}\/\d{2}\/\d{4}/.test(x.cols.join(" ")));
     const todos = [...walk(document)];
     const vazio = todos.some((e) => e.tagName === "ATLAS-EMPTY-STATE") ||
@@ -233,21 +309,75 @@
     }
 
     // ---------------------------------------------------- ClickUp
+    /** Percorre a lista de cima a baixo, chamando 'coletar' a cada tela. */
+    async varrerLista(coletar) {
+      await this.exec(pgRolarTopo);
+      await esperarMs(700);
+      let parado = 0, total = 0;
+      for (let i = 0; i < 150 && parado < 4; i++) {
+        this.checar();
+        const novos = await coletar();
+        total += novos;
+        parado = novos === 0 ? parado + 1 : 0;
+        await this.exec(pgRolarLista);
+        await esperarMs(450);
+      }
+      return total;
+    }
+
+    /**
+     * Lê direto da lista (sem abrir cada tarefa): nome, status, vencimento e Porcentagem.
+     * Se uma data vier num formato desconhecido, marca para abrir só aquela tarefa.
+     */
     async listarTarefasClickup(statusAlvo) {
       if (!(await this.urlAtual()).startsWith(this.cfg.clickup_url_lista)) await this.loginClickup();
-      await esperarMs(1500);
+      await esperarMs(1200);
+      await this.exec(pgRolarParaEsquerda);
       const achadas = new Map();
-      let parado = 0;
-      for (let i = 0; i < 150 && parado < 5; i++) {
-        this.checar();
-        const antes = achadas.size;
-        for (const t of (await this.exec(pgTarefasVisiveis)) || []) if (!achadas.has(t.url)) achadas.set(t.url, t);
-        parado = achadas.size === antes ? parado + 1 : 0;
-        await this.exec(pgRolarLista);
-        await esperarMs(500);
+      await this.varrerLista(async () => {
+        let novos = 0;
+        for (const t of (await this.exec(pgTarefasVisiveis)) || []) {
+          const ja = achadas.get(t.url);
+          if (!ja) { achadas.set(t.url, t); novos++; }
+          else if (ja.venc_texto == null && t.venc_texto != null) ja.venc_texto = t.venc_texto;
+        }
+        return novos;
+      });
+
+      // coluna Porcentagem (fica mais à direita)
+      const porc = new Map();
+      await this.exec(pgRolarTopo);
+      await esperarMs(400);
+      let prep = (await this.exec(pgPrepararColuna, ["Porcentagem"])) || {};
+      for (let i = 0; i < 3 && !prep.campo && (prep.achou || prep.rolou); i++) {
+        await esperarMs(900);                       // colunas da direita aparecem depois de rolar
+        prep = (await this.exec(pgPrepararColuna, ["Porcentagem"])) || {};
       }
+      const campo = prep.campo;
+      if (campo) {
+        await this.varrerLista(async () => {
+          let novos = 0;
+          for (const v of (await this.exec(pgValoresColuna, [campo])) || []) {
+            if (!porc.has(v.url)) { porc.set(v.url, v.valor); novos++; }
+          }
+          return novos;
+        });
+      } else {
+        this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
+      }
+      await this.exec(pgRolarParaEsquerda);
+
       const alvo = new Set(statusAlvo.map(R.semAcento));
-      const tarefas = [...achadas.values()].filter((t) => alvo.has(R.semAcento(t.status)));
+      const hojeIso = R.hoje();
+      const tarefas = [...achadas.values()].filter((t) => alvo.has(R.semAcento(t.status))).map((t) => {
+        const d = t.venc_texto == null ? { desconhecida: true } : R.lerDataLista(t.venc_texto, hojeIso);
+        return {
+          nome: t.nome, url: t.url, status: t.status,
+          vencimento: d.data || null,
+          vencimento_conhecido: !d.desconhecida,
+          porcentagem: porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
+        };
+      });
       for (const s of statusAlvo) {
         if (!tarefas.some((t) => R.semAcento(t.status) === R.semAcento(s))) {
           this.avisar(`! Nenhuma tarefa no status "${s}" (o grupo está recolhido ou vazio?)`);
@@ -326,7 +456,8 @@
       return linhas.map((l) => {
         const datas = l.cols.map(R.lerData).filter(Boolean);
         return { indice: l.indice, cliente: l.cols[0], valor: l.cols[1], descricao: l.cols[2],
-                 vencimento: datas[datas.length - 1] || null, icones: l.icones, termo, url_busca: url };
+                 vencimento: datas[datas.length - 1] || null, icones: l.icones,
+                 situacao_lista: (l.dicas || [])[0] || "", termo, url_busca: url };
       });
     }
 

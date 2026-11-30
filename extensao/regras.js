@@ -59,6 +59,41 @@
     return `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}`;
   }
 
+  function somarDias(iso, n) {
+    const [a, m, d] = iso.split("-").map(Number);
+    const x = new Date(Date.UTC(a, m - 1, d + n));
+    return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`;
+  }
+
+  const DIAS_SEMANA = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
+
+  /**
+   * Data como aparece na lista do ClickUp -> "AAAA-MM-DD".
+   * Aceita "30/10/26", "Hoje", "Ontem", "Amanhã", "há 3 dias", "em 2 dias" e dia da semana
+   * ("sexta-feira" = a próxima sexta). Retorna:
+   *   { data: "AAAA-MM-DD" } | { vazia: true } | { desconhecida: true }
+   */
+  function lerDataLista(texto, hojeIso = hoje()) {
+    const t = semAcento(String(texto || "").replace(/^\s*data de vencimento\s*:?/i, "")).replace(/\s+/g, " ").trim();
+    if (!t || t === "-" || t === "–") return { vazia: true };
+    const abs = lerData(t);
+    if (abs) return { data: abs };
+    if (t === "hoje") return { data: hojeIso };
+    if (t === "ontem") return { data: somarDias(hojeIso, -1) };
+    if (t === "amanha") return { data: somarDias(hojeIso, 1) };
+    let m = t.match(/^ha (\d+) dias?$/);
+    if (m) return { data: somarDias(hojeIso, -Number(m[1])) };
+    m = t.match(/^em (\d+) dias?$/);
+    if (m) return { data: somarDias(hojeIso, Number(m[1])) };
+    const ds = DIAS_SEMANA.findIndex((d) => t === d || t === d + "-feira" || t === d + " feira");
+    if (ds >= 0) {
+      const [a, mm, dd] = hojeIso.split("-").map(Number);
+      const hojeDs = new Date(Date.UTC(a, mm - 1, dd)).getUTCDay();
+      return { data: somarDias(hojeIso, ((ds - hojeDs + 7) % 7) || 7) };
+    }
+    return { desconhecida: true };
+  }
+
   // ------------------------------------------------------------------ nomes
   function unicos(lista) {
     const vistos = new Set(), saida = [];
@@ -108,8 +143,8 @@
 
   function classificarSituacao(situacao) {
     const s = semAcento(situacao);
-    if (s.startsWith("recebida") || s.startsWith("confirmada")) return "pago";
-    if (s === "vencida") return "inadimplente";
+    if (s.startsWith("recebida") || s.startsWith("confirmada") || s.startsWith("cobranca recebida")) return "pago";
+    if (s === "vencida" || s.startsWith("vencida") || s.startsWith("cobranca vencida")) return "inadimplente";
     if (s.startsWith("aguardando")) return "aguardando";
     return "outro";
   }
@@ -163,7 +198,7 @@
   }
 
   const Regras = {
-    semAcento, lerData, dataBr, maisUmMes, hoje, termosDeBusca, palavrasReserva, primeiroNome,
+    semAcento, lerData, lerDataLista, somarDias, dataBr, maisUmMes, hoje, termosDeBusca, palavrasReserva, primeiroNome,
     classificarSituacao, escolherCobranca, montarMensagem, interpretarPalavrasChave, ACOES,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Regras;

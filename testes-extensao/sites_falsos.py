@@ -50,6 +50,27 @@ COBRANCAS = [  # id, cliente, valor, vencimento, situacao, icone
 ]
 
 ALTERACOES = []  # registro do que a extensão alterou
+ABERTURAS = {"tarefas": 0, "cobrancas": 0}
+SEMANA = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+ROTULO_ESTRANHO = {"a3"}  # uma data num formato que a extensão não conhece (testa o plano B)
+
+
+def rotulo_clickup(tid, d):
+    """Como o ClickUp escreve a data na lista."""
+    if d is None:
+        return ""
+    if tid in ROTULO_ESTRANHO:
+        return "mês passado"
+    dif = (d - HOJE).days
+    if dif == 0:
+        return "Hoje"
+    if dif == 1:
+        return "Amanhã"
+    if -6 <= dif < 0:
+        return f"há {-dif} dia" + ("s" if dif < -1 else "")
+    if 1 < dif <= 6:
+        return SEMANA[d.weekday()]
+    return f"{d.day}/{d.month}/{d.strftime('%y')}"
 
 
 def sem_acento(t):
@@ -58,21 +79,52 @@ def sem_acento(t):
 
 
 PAG_LISTA = """<!doctype html><meta charset=utf-8><title>Lista</title>
-<style>#viewport{height:320px;overflow-y:auto;border:1px solid #ccc} .row{height:40px}</style>
-<div id=viewport><div id=spacer style="position:relative"></div></div>
+<style>#viewport{height:340px;width:760px;overflow:auto;border:1px solid #ccc;position:relative}
+#spacer{position:relative} .cel{position:absolute;height:38px;overflow:hidden;white-space:nowrap;background:#fff}</style>
+<div id=viewport><div id=spacer></div></div>
 <script>
-const T = __TAREFAS__; const H = 40;
+const T = __TAREFAS__; const H = 40, TOPO = 40;
+// colunas: [titulo, campo, x, largura]
+const COLS = [["Name","name",0,300],["Data de vencimento","dueDate",300,150],["Status","status",450,160],
+  ["Status do Pagamento","cf_pag",610,160],["Status do Contrato","cf_contrato",770,160],["Link do Contrato Atual","cf_link",930,200],
+  ["Data de Renovação","cf_renov",1130,150],["Prioridade","priority",1280,120],["Classificação","cf_classe",1400,140],
+  ["Porcentagem","cf_porc",1540,140],["Valor de Porcentagem","cf_vporc",1680,180]];
+const LARG = 1860;
 const sp = document.getElementById('spacer'), vp = document.getElementById('viewport');
-sp.style.height = (T.length*H) + 'px';
+sp.style.height = (TOPO + T.length*H) + 'px'; sp.style.width = LARG + 'px';
+function conteudo(t, campo){
+  if (campo==='name') return '<cu-task-name-cell><div>Cliente '+t.status.toUpperCase()+'</div><div>Status atual: '+t.status+'</div>'+
+      '<a data-test="task-row-main__link" href="/clickup/t/'+t.id+'">'+t.nome+(t.desc?'<div>Descrição</div>':'')+'</a></cu-task-name-cell>';
+  if (campo==='dueDate') return '<cu-date-cell data-field="dueDate"><div>'+(t.rotulo?'<button aria-label="Data de vencimento: '+t.rotulo+'">'+t.rotulo+'</button>':'')+'</div></cu-date-cell>';
+  if (campo==='cf_porc') return '<cu-labels-cell data-field="cf_porc">'+(t.porc||'–')+'</cu-labels-cell>';
+  if (campo==='status') return '<div data-field="status">'+t.status.toUpperCase()+'</div>';
+  return '<div data-field="'+campo+'">–</div>';
+}
 function desenhar(){
   const ini = Math.max(0, Math.floor(vp.scrollTop/H)-2), fim = Math.min(T.length, ini+12);
-  sp.innerHTML = '';
-  for (let i=ini;i<fim;i++){ const t=T[i];
-    const d = document.createElement('div'); d.className='row'; d.style.cssText='position:absolute;top:'+(i*H)+'px';
-    d.innerHTML = '<cu-task-name-cell><div>Cliente '+t.status.toUpperCase()+'</div><div>Status atual: '+t.status+'</div>'+
-      '<a data-test="task-row-main__link" href="/clickup/t/'+t.id+'">'+t.nome+(i%3==0?'<div>Descrição</div>':'')+'</a></cu-task-name-cell>';
-    sp.appendChild(d);
+  const esq = vp.scrollLeft, dir = esq + vp.clientWidth;
+  const vis = COLS.filter(c => c[1]==='name' || (c[2] < dir && c[2]+c[3] > esq));   // colunas "virtuais"
+  let html = '';
+  for (const c of vis) {
+    const x = c[1]==='name' ? esq : c[2];
+    html += '<cu-data-table-header-cell class=cel style="top:'+vp.scrollTop+'px;left:'+x+'px;width:'+c[3]+'px;z-index:2">'+c[0]+'</cu-data-table-header-cell>';
   }
+  for (let i=ini;i<fim;i++){ const t=T[i];
+    for (const c of vis) {
+      const x = c[1]==='name' ? esq : c[2];
+      html += '<div class=cel style="top:'+(TOPO+i*H)+'px;left:'+x+'px;width:'+c[3]+'px;z-index:'+(c[1]==='name'?1:0)+'">'+
+              (c[1]==='name' ? '<div>' : '<cu-data-table-cell>')+conteudo(t, c[1])+(c[1]==='name' ? '</div>' : '</cu-data-table-cell>')+'</div>';
+    }
+  }
+  // cada linha precisa de um "pai" comum com as células: agrupamos por linha
+  sp.innerHTML = '';
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  const linhas = {};
+  for (const el of [...tmp.children]) {
+    if (el.tagName === 'CU-DATA-TABLE-HEADER-CELL') { sp.appendChild(el); continue; }
+    const top = el.style.top; (linhas[top] = linhas[top] || document.createElement('div')).appendChild(el);
+  }
+  Object.values(linhas).forEach(l => { l.className='linha'; sp.appendChild(l); });
 }
 vp.addEventListener('scroll', desenhar); setTimeout(desenhar, 600);
 </script>"""
@@ -129,7 +181,7 @@ setTimeout(() => {
   host.shadowRoot.innerHTML = '<atlas-table-row><atlas-table-col>Nome</atlas-table-col></atlas-table-row>' +
     LINHAS.map(l => '<atlas-table-row><atlas-table-col><atlas-icon name="user-filled"></atlas-icon>'+l.cliente+'</atlas-table-col>'+
       '<atlas-table-col>'+l.valor+'</atlas-table-col><atlas-table-col>Descrição</atlas-table-col><atlas-table-col>Pix</atlas-table-col>'+
-      '<atlas-table-col data-id="'+l.id+'">'+l.venc+' <atlas-icon name="'+l.icone+'"></atlas-icon></atlas-table-col>'+
+      '<atlas-table-col data-id="'+l.id+'">'+l.venc+' <atlas-icon name="'+l.icone+'" tooltip="'+l.dica+'"></atlas-icon></atlas-table-col>'+
       '<atlas-table-col></atlas-table-col></atlas-table-row>').join('');
   host.shadowRoot.querySelectorAll('atlas-table-col[data-id]').forEach(c =>
     c.addEventListener('click', () => { location.href = '/payment/show/' + c.dataset.id; }));
@@ -158,10 +210,12 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/clickup/lista":
-            lista = [{"id": k, "nome": v[0], "status": v[1]} for k, v in TAREFAS.items()]
+            lista = [{"id": k, "nome": v[0], "status": v[1], "rotulo": rotulo_clickup(k, v[2]), "porc": v[3],
+                      "desc": i % 3 == 0} for i, (k, v) in enumerate(TAREFAS.items())]
             return self.responder(PAG_LISTA.replace("__TAREFAS__", json.dumps(lista, ensure_ascii=False)))
         if u.path.startswith("/clickup/t/"):
             tid = u.path.rsplit("/", 1)[1]
+            ABERTURAS["tarefas"] += 1
             nome, st, venc, porc, pag = TAREFAS[tid]
             botao = ('<button id=venc data-test="task-dates-display-button"><svg><use href="#cu3-icon-dateDue"></use></svg>'
                      f'<span>{br(venc)[:5]}</span></button>') if venc else ""
@@ -185,15 +239,19 @@ class H(BaseHTTPRequestHandler):
             return self.responder("ok", "text/plain")
         if u.path == "/api/estado":
             return self.responder(json.dumps({"tarefas": {k: [v[0], v[1], br(v[2]) if v[2] else None, v[3], v[4]]
-                                                          for k, v in TAREFAS.items()}, "alteracoes": ALTERACOES},
+                                                          for k, v in TAREFAS.items()}, "alteracoes": ALTERACOES, "aberturas": ABERTURAS},
                                              ensure_ascii=False), "application/json")
         if u.path == "/payment/list":
             termo = sem_acento(q.get("customerAccountText", ""))
             linhas = [{"id": c[0], "cliente": c[1], "valor": c[2], "venc": br(c[3]), "icone": c[5]}
                       for c in COBRANCAS if termo and termo in sem_acento(c[1])]
+            for l, c in zip(linhas, [c for c in COBRANCAS if termo and termo in sem_acento(c[1])]):
+                l["dica"] = {"Recebida": f"Recebida em {br(c[3])}", "Confirmada": f"Confirmada em {br(c[3])}",
+                             "Vencida": "Vencida", "Aguardando pagamento": "Aguardando pagamento"}[c[4]]
             return self.responder(PAG_ASAAS_LISTA.replace("__LINHAS__", json.dumps(linhas, ensure_ascii=False)))
         if u.path.startswith("/payment/show/"):
             cid = u.path.rsplit("/", 1)[1]
+            ABERTURAS["cobrancas"] += 1
             c = next(x for x in COBRANCAS if x[0] == cid)
             return self.responder(PAG_ASAAS_DET.replace("__SIT__", c[4]).replace("__CLI__", c[1]).replace("__ID__", cid))
         self.send_response(404)

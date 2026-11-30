@@ -44,8 +44,8 @@ jobs:
       - name: Publicar em Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: extensao-v1.0.${{ github.run_number }}
-          name: Extensão do Edge v1.0.${{ github.run_number }}
+          tag_name: extensao-v1.1.${{ github.run_number }}
+          name: Extensão do Edge v1.1.${{ github.run_number }}
           body: |
             Baixe **CobrancasKAES-Extensao-Edge.zip**, descompacte numa pasta fixa e siga o
             **COMO-INSTALAR.txt** que está dentro.
