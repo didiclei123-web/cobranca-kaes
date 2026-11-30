@@ -60,6 +60,7 @@ with sync_playwright() as pw:
     painel.on("dialog", lambda d: d.accept())  # confirma o "Alterar N tarefas?"
     painel.goto(f"chrome-extension://{ext_id}/painel.html")
     painel.wait_for_function("() => window.__painel !== undefined")
+    painel.wait_for_function("() => document.querySelector('#chat').innerText.includes('Configurações')", timeout=15000)
     checar("assistente de cobranças" in painel.inner_text("#chat"), "painel abre e cumprimenta")
     checar("Configurações" in painel.inner_text("#chat"), "pede o link na primeira vez")
 
