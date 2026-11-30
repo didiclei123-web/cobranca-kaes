@@ -140,6 +140,31 @@
     return i.value;
   }
 
+  function pgCamposProntos() {
+    const painel = document.querySelector('[data-test="view-task__body"]');
+    return !!painel && [...painel.querySelectorAll("[aria-label]")].some((e) =>
+      e.getAttribute("aria-label").toLowerCase().includes("campo personalizado"));
+  }
+
+  /** Centro (na tela) do campo Status do Pagamento, já rolado para aparecer. */
+  function pgPontoCampoPagamento() {
+    const painel = document.querySelector('[data-test="view-task__body"]');
+    const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
+      e.getAttribute("aria-label").toLowerCase().includes("campo personalizado status do pagamento"));
+    if (!el) return null;
+    el.scrollIntoView({ block: "center" });
+    const r = el.getBoundingClientRect();
+    return r.width ? { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 } : null;
+  }
+
+  function pgPontoOpcao(valor) {
+    const o = document.querySelector(`[data-test="custom-fields__select-menu_dropdown-item-${valor}"]`);
+    if (!o) return null;
+    o.scrollIntoView({ block: "nearest" });
+    const r = o.getBoundingClientRect();
+    return r.width ? { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 } : null;
+  }
+
   function pgClicarCampoPagamento() {
     const painel = document.querySelector('[data-test="view-task__body"]');
     const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
@@ -296,6 +321,22 @@
       }
     }
 
+    /** Clique "de verdade" (mouse real) num ponto da tela da aba. */
+    async cliqueReal(ponto) {
+      const alvo = { tabId: await this.aba() };
+      await chrome.debugger.attach(alvo, "1.3");
+      try {
+        const base = { x: Math.round(ponto.x), y: Math.round(ponto.y), button: "left", clickCount: 1 };
+        await chrome.debugger.sendCommand(alvo, "Input.dispatchMouseEvent", { type: "mouseMoved", x: base.x, y: base.y });
+        await esperarMs(80);
+        await chrome.debugger.sendCommand(alvo, "Input.dispatchMouseEvent", { type: "mousePressed", ...base });
+        await esperarMs(60);
+        await chrome.debugger.sendCommand(alvo, "Input.dispatchMouseEvent", { type: "mouseReleased", ...base });
+      } finally {
+        try { await chrome.debugger.detach(alvo); } catch (e) { /* já saiu */ }
+      }
+    }
+
     // ---------------------------------------------------- login
     async loginClickup() {
       await this.ir(this.cfg.clickup_url_lista);
@@ -403,7 +444,9 @@
     async abrirTarefa(url) {
       await this.ir(url);
       if (!(await this.esperar(pgTarefaCarregada, [], 40))) throw new Error("a tarefa não carregou");
-      await esperarMs(1200);
+      // os campos personalizados aparecem alguns segundos depois do resto (no ClickUp real, ~5 s)
+      if (!(await this.esperar(pgCamposProntos, [], 20))) this.avisar("! Os campos da tarefa demoraram demais para aparecer.");
+      await esperarMs(800);
     }
 
     async lerVencimentoAberto() {
@@ -443,14 +486,29 @@
       if (opcao && opcao === "INADIMPLENTE" && atual === "CRÍTICO") {
         this.avisar("Já estava CRÍTICO; não rebaixei para INADIMPLENTE.");
       } else if (opcao && atual !== opcao) {
-        if (!(await this.exec(pgClicarCampoPagamento))) {
+        const pc = await this.esperar(pgPontoCampoPagamento, [], 10);
+        if (!pc) {
           problemas.push("não achei o campo Status do Pagamento");
-        } else if (!(await this.esperar(pgClicarOpcao, [opcao], 8))) {
-          problemas.push(`não achei a opção ${opcao}`);
         } else {
-          await esperarMs(1500);
-          if (normalizarPagamento(await this.exec(pgCampo, ["Status do Pagamento"])) !== opcao) {
-            problemas.push(`Status do Pagamento não ficou ${opcao}`);
+          await esperarMs(400);
+          await this.cliqueReal((await this.exec(pgPontoCampoPagamento)) || pc);
+          let po = await this.esperar(pgPontoOpcao, [opcao], 6);
+          if (!po) {                                        // menu não abriu: tenta o clique comum
+            await this.exec(pgClicarCampoPagamento);
+            po = await this.esperar(pgPontoOpcao, [opcao], 6);
+          }
+          if (!po) {
+            problemas.push(`não achei a opção ${opcao}`);
+          } else {
+            await esperarMs(300);
+            await this.cliqueReal((await this.exec(pgPontoOpcao, [opcao])) || po);
+            const ok = await this.esperar((nome, alvoTxt) => {
+              const painel = document.querySelector('[data-test="view-task__body"]');
+              const el = painel && [...painel.querySelectorAll("[aria-label]")].find((e) =>
+                e.getAttribute("aria-label").toLowerCase().includes(("campo personalizado " + nome).toLowerCase()));
+              return !!el && el.getAttribute("aria-label").toUpperCase().endsWith(alvoTxt);
+            }, ["Status do Pagamento", opcao], 8);
+            if (!ok) problemas.push(`Status do Pagamento não ficou ${opcao}`);
           }
         }
       }

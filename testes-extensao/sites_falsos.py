@@ -139,10 +139,13 @@ PAG_TAREFA = """<!doctype html><meta charset=utf-8><title>__NOME__</title>
   __BOTAO_VENC__
  </div>
  <div id=picker></div>
- <div aria-label="__ROT_PORC__" data-test="dropdown-labels-menu__toggle">__PORC__</div>
- <div id=pag aria-label="__ROT_PAG__" data-test="custom-field-type-dropdown__dropdown-toggle">__PAG__</div>
+ <div id=campos></div>
  <div id=menu></div>
 </div>
+<template id=tplCampos>
+ <div aria-label="__ROT_PORC__" data-test="dropdown-labels-menu__toggle">__PORC__</div>
+ <div id=pag aria-label="__ROT_PAG__" data-test="custom-field-type-dropdown__dropdown-toggle" style="display:inline-block;padding:6px 20px;border:1px solid #888">__PAG__</div>
+</template>
 <script>
 const ID = "__ID__";
 let venc = "__VENC__";
@@ -160,15 +163,20 @@ if (btn) btn.addEventListener('click', () => {
     btn.querySelector('span').textContent = venc.slice(0,5); p.innerHTML='';
   });
 });
-document.getElementById('pag').addEventListener('click', () => {
+// igual ao ClickUp real: os campos personalizados só aparecem alguns segundos depois
+setTimeout(() => {
+ document.getElementById('campos').innerHTML = document.getElementById('tplCampos').innerHTML;
+ document.getElementById('pag').addEventListener('click', () => {
   document.getElementById('menu').innerHTML = ['–','PAGO','INADIMPLENTE','CRÍTICO'].map(o =>
-    '<cu-select-option role=option data-test="custom-fields__select-menu_dropdown-item-'+o+'">'+o+'</cu-select-option>').join('');
-  document.querySelectorAll('#menu [role=option]').forEach(o => o.addEventListener('click', async () => {
+    '<cu-select-option role=option style="display:block;padding:6px" data-test="custom-fields__select-menu_dropdown-item-'+o+'">'+o+'</cu-select-option>').join('');
+  document.querySelectorAll('#menu [role=option]').forEach(o => o.addEventListener('click', async (e) => {
+    if (!e.isTrusted) return;                // igual ao ClickUp: ignora clique "simulado" na opção
     const v = o.textContent; await fetch('/api/pago?id='+ID+'&v='+encodeURIComponent(v));
     const pg = document.getElementById('pag'); pg.setAttribute('aria-label','Campo personalizado Status do Pagamento. '+v); pg.textContent=v;
     document.getElementById('menu').innerHTML='';
   }));
-});
+ });
+}, 3500);
 </script>"""
 
 PAG_ASAAS_LISTA = """<!doctype html><meta charset=utf-8><title>Asaas - Lista de cobranças</title>
