@@ -63,13 +63,14 @@
    * Lê o ClickUp (direto da lista; só abre uma tarefa quando falta algo) e separa:
    * vencidos, porcentagem (vencidos com Porcentagem = SIM), sem data e todos.
    */
-  async function lerClickup(driver, arm, { avisar = () => {}, progresso = () => {}, cancelado = () => false, partes = 1 } = {}) {
+  async function lerClickup(driver, arm, { avisar = () => {}, progresso = () => {}, cancelado = () => false, partes = 1,
+                                          colunas = { cobranca: true, contrato: true } } = {}) {
     const checar = () => { if (cancelado()) throw new Cancelado(); };
     const cfg = await arm.config();
     const dia = R.hoje();
     avisar("Lendo a lista do ClickUp...");
     await driver.loginClickup();
-    const tarefas = await driver.listarTarefasClickup(cfg.status_alvo);
+    const tarefas = await driver.listarTarefasClickup(cfg.status_alvo, colunas);
     avisar(`${tarefas.length} tarefas nos status escolhidos.`);
     const vencidos = [], porcentagem = [], semData = [];
     const total = Math.max(tarefas.length * partes, 1);
@@ -81,8 +82,9 @@
       // a lista já traz data, porcentagem e status do pagamento; só abre a tarefa se faltou algo importante
       const faltaData = t.vencimento_conhecido === false || t.vencimento === undefined;
       const venceu = t.vencimento && t.vencimento < dia;
-      const faltaPorc = venceu && (t.porcentagem === null || t.porcentagem === undefined);
-      const faltaPag = venceu && (t.status_pagamento === null || t.status_pagamento === undefined) && t.vencimento_conhecido !== undefined;
+      // null = a coluna foi pedida e não veio; undefined = não foi pedida (não precisa abrir)
+      const faltaPorc = colunas.cobranca && venceu && t.porcentagem === null;
+      const faltaPag = colunas.cobranca && venceu && t.status_pagamento === null;
       // renovação: só quando as colunas existem (renovacao_conhecida definido)
       const faltaRenov = t.renovacao_conhecida === false ||
         (t.renovacao && t.renovacao < dia && t.status_contrato === null);
@@ -117,11 +119,14 @@
    * Quem já passou do vencimento e não está INADIMPLENTE/CRÍTICO vira INADIMPLENTE (a data não muda).
    * Não consulta o Asaas. Porcentagem = SIM entra desmarcado (normalmente não é cobrança atrasada).
    */
+  /** tipo: "geral" (os dois), "cobrancas" (só vencimento) ou "contratos" (só renovação). */
   async function prepararStatusVencidos(driver, arm, opcoes = {}) {
-    const leitura = await lerClickup(driver, arm, opcoes);
+    const tipo = opcoes.tipo || "geral";
+    const cobrancas = tipo !== "contratos", contratos = tipo !== "cobrancas";
+    const leitura = await lerClickup(driver, arm, { ...opcoes, colunas: { cobranca: cobrancas, contrato: contratos } });
     const plano = [];
     const ja = [];
-    for (const t of [...leitura.vencidos, ...leitura.porcentagem]) {
+    for (const t of cobrancas ? [...leitura.vencidos, ...leitura.porcentagem] : []) {
       const porc = R.semAcento(t.porcentagem) === "sim";
       if (["INADIMPLENTE", "CRÍTICO"].includes(t.status_pagamento)) { ja.push(t); continue; }
       plano.push({ nome: t.nome, url: t.url, motivo: porc ? "venceu_porcentagem" : "venceu", vencimento: t.vencimento,
@@ -130,14 +135,14 @@
     }
     // renovação vencida -> Status do Contrato = RENOVAR (não mexe em RENOVAR nem FINALIZADO)
     const jaRenovar = [];
-    for (const t of leitura.renovar) {
+    for (const t of contratos ? leitura.renovar : []) {
       if (["RENOVAR", "FINALIZADO"].includes(t.status_contrato)) { jaRenovar.push(t); continue; }
       plano.push({ nome: t.nome, url: t.url, motivo: "renovacao", vencimento: t.renovacao, nova_data: null,
                    campo: "Status do Contrato", valor_pagamento: "RENOVAR", antes: t.status_contrato || "",
                    marcado_padrao: true });
     }
-    return { plano, jaInadimplentes: ja, jaRenovar, semData: leitura.semData.map((t) => t.nome), dia: leitura.dia,
-             conferiuRenovacao: leitura.tarefas.some((t) => t.renovacao_conhecida !== undefined) };
+    return { tipo, plano, jaInadimplentes: ja, jaRenovar, semData: leitura.semData.map((t) => t.nome), dia: leitura.dia,
+             conferiuRenovacao: contratos && leitura.tarefas.some((t) => t.renovacao_conhecida !== undefined) };
   }
 
   // ---------------------------------------------------------------- Etapa 2: Conferir no Asaas
@@ -145,7 +150,7 @@
     const checar = () => { if (cancelado()) throw new Cancelado(); };
     const mapa = await arm.mapa();
     const { dia, tarefas, vencidos, porcentagem, semData } =
-      await lerClickup(driver, arm, { avisar, progresso, cancelado, partes: 2 });
+      await lerClickup(driver, arm, { avisar, progresso, cancelado, partes: 2, colunas: { cobranca: true, contrato: false } });
     const total = Math.max(tarefas.length * 2, 1);
 
     avisar(`${vencidos.length} vencidos para conferir no Asaas, ${porcentagem.length} de porcentagem.`);

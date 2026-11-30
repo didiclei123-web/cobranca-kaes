@@ -144,28 +144,41 @@
     });
   }
 
-  async function cmdStatusVencidos() {
-    await trabalhar("Lendo vencimentos...", async (driver) => {
-      diz("Etapa 1: vou ler a lista do ClickUp e separar quem já passou do vencimento (→ INADIMPLENTE) " +
-          "e quem já passou da Data de Renovação (→ contrato RENOVAR). Não olho o Asaas agora e não mudo nenhuma data.");
-      const r = await M.prepararStatusVencidos(driver, Arm, { avisar: registro, progresso, cancelado: () => S.cancelar });
+  const TITULOS = { geral: "Atualização Geral", cobrancas: "Checar cobranças vencidas", contratos: "Checar contratos vencidos" };
+
+  async function cmdStatusVencidos(tipo = "geral") {
+    if (!TITULOS[tipo]) tipo = "geral";
+    await trabalhar(TITULOS[tipo] + "...", async (driver) => {
+      diz(`${TITULOS[tipo]}: vou ler a lista do ClickUp e separar ` +
+          ({ geral: "quem já passou do vencimento (→ INADIMPLENTE) e quem já passou da Data de Renovação (→ contrato RENOVAR)",
+             cobrancas: "quem já passou do vencimento (→ INADIMPLENTE)",
+             contratos: "quem já passou da Data de Renovação (→ contrato RENOVAR)" }[tipo]) +
+          ". Não olho o Asaas agora e não mudo nenhuma data.");
+      const r = await M.prepararStatusVencidos(driver, Arm, { tipo, avisar: registro, progresso, cancelado: () => S.cancelar });
       S.plano = r.plano;
       S.planoEstado = { resultados: [], porcentagem: [], atualizados: [], data: r.dia };  // não mistura com a conferência
       renderAtualizar();
       const renov = r.plano.filter((p) => p.motivo === "renovacao").length;
       const normais = r.plano.filter((p) => p.marcado_padrao && p.motivo !== "renovacao").length;
       const porc = r.plano.filter((p) => !p.marcado_padrao).length;
+      const partes = [];
+      if (tipo !== "contratos") {
+        partes.push(`${normais} cobrança(s) vencida(s) para marcar como INADIMPLENTE` +
+          (porc ? ` e ${porc} de porcentagem (deixei desmarcado, porque normalmente não é atraso)` : "") +
+          (r.jaInadimplentes.length ? ` — ${r.jaInadimplentes.length} já estavam como INADIMPLENTE/CRÍTICO` : ""));
+      }
+      if (tipo !== "cobrancas") {
+        partes.push(r.conferiuRenovacao
+          ? `${renov} contrato(s) com a Data de Renovação vencida para marcar como RENOVAR` +
+            (r.jaRenovar.length ? ` — ${r.jaRenovar.length} já estavam como RENOVAR/FINALIZADO` : "")
+          : "Não consegui conferir os contratos (não achei as colunas de renovação).");
+      }
       if (!r.plano.length) {
-        diz(`Nada vencido para marcar (nem vencimento nem renovação). ${r.jaInadimplentes.length ? r.jaInadimplentes.length + " já estão como INADIMPLENTE/CRÍTICO." : ""}\n` +
-            "Próximo passo: 🔎 2. Conferir no Asaas.");
+        diz("Nada para marcar:\n• " + partes.join("\n• "));
         return;
       }
-      diz(`${normais} vencido(s) para marcar como INADIMPLENTE` +
-          (porc ? ` e ${porc} de porcentagem (deixei desmarcado, porque normalmente não é atraso)` : "") +
-          (r.jaInadimplentes.length ? `. ${r.jaInadimplentes.length} já estavam como INADIMPLENTE/CRÍTICO` : "") +
-          (r.conferiuRenovacao ? `.\n${renov} com a Data de Renovação vencida para marcar o contrato como RENOVAR` +
-             (r.jaRenovar.length ? ` (${r.jaRenovar.length} já estavam como RENOVAR/FINALIZADO)` : "") : "") +
-          ".\nConfira na aba Atualizar e clique em Aplicar. Depois, rode 🔎 2. Conferir no Asaas para ver quem já pagou.");
+      diz("• " + partes.join("\n• ") + "\n\nConfira na aba Atualizar e clique em Aplicar." +
+          (tipo !== "contratos" ? " Depois, rode 🔎 Conferir no Asaas para ver quem já pagou." : ""));
       irPara("atualizar");
     });
   }
@@ -190,7 +203,7 @@
     S.plano = M.planoAtualizacao(S.estado);
     S.planoEstado = null;
     renderAtualizar();
-    if (!S.plano.length) { diz("Nada para atualizar (ou já foi atualizado). Para marcar vencidos pela data, use ⏰ 1. Marcar vencidos."); return; }
+    if (!S.plano.length) { diz("Nada para atualizar (ou já foi atualizado). Para marcar pelas datas, use ⏰ Checar cobranças vencidas ou 📄 Checar contratos vencidos."); return; }
     const nPago = S.plano.filter((p) => p.motivo !== "inadimplente").length;
     const nInad = S.plano.length - nPago;
     diz((nPago ? `${nPago} para marcar como PAGO e empurrar o vencimento. ` : "") +
@@ -368,8 +381,8 @@
       if (typeof LanguageModel !== "undefined" && (await LanguageModel.availability()) === "available") {
         S.ia = await LanguageModel.create({
           initialPrompts: [{ role: "system", content:
-            'Converta pedidos em português para JSON {"acao","cliente","data_original","sem_juros"}. ' +
-            "acao: status_vencidos (marcar como inadimplente quem venceu e como renovar quem passou da renovação, só pelas datas) | conferir (checar pagamentos no Asaas) | " +
+            'Converta pedidos em português para JSON {"acao","tipo","cliente","data_original","sem_juros"}. ' +
+            "acao: status_vencidos (marcar pelas datas; tipo = cobrancas para vencimento->inadimplente, contratos para renovação->renovar, geral para os dois) | conferir (checar pagamentos no Asaas) | " +
             "mensagens | atualizar | mensagem_cliente | procurar_cliente (ver a ficha/situação de um cliente pelo nome) | ajuda | parar. " +
             "data_original no formato dd/mm/aaaa ou null. Responda só o JSON." }],
         });
@@ -384,14 +397,14 @@
     try {
       const resp = await S.ia.prompt(texto);
       const j = JSON.parse(resp.slice(resp.indexOf("{"), resp.lastIndexOf("}") + 1));
-      return R.ACOES.includes(j.acao) ? { ...base, ...j, sem_juros: !!j.sem_juros } : base;
+      return R.ACOES.includes(j.acao) ? { ...base, ...j, tipo: j.tipo || base.tipo, sem_juros: !!j.sem_juros } : base;
     } catch (e) { return base; }
   }
 
   async function executar(cmd, textoOriginal) {
     switch (cmd.acao) {
       case "procurar_cliente": return cmdProcurar(cmd.cliente);
-      case "status_vencidos": return cmdStatusVencidos();
+      case "status_vencidos": return cmdStatusVencidos(cmd.tipo || "geral");
       case "conferir": return cmdConferir();
       case "mensagens": return cmdMensagens();
       case "atualizar": return cmdAtualizar();
@@ -523,7 +536,7 @@
   async function iniciar() {
     document.querySelectorAll("#abas button").forEach((b) => { b.onclick = () => irPara(b.dataset.aba); });
     document.querySelectorAll("#atalhos button").forEach((b) => {
-      b.onclick = () => { bolha("eu", b.textContent.replace(/^\S+\s/, "")); executar({ acao: b.dataset.cmd }, b.textContent); };
+      b.onclick = () => { bolha("eu", b.textContent.replace(/^\S+\s/, "")); executar({ acao: b.dataset.cmd, tipo: b.dataset.tipo || null }, b.textContent); };
     });
     $("#formCmd").onsubmit = async (ev) => {
       ev.preventDefault();

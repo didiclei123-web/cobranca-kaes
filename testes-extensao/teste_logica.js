@@ -216,6 +216,17 @@ class ArmFalso {
   checar(et1.jaRenovar.length === 2, "renovação: RENOVAR e FINALIZADO ficam de fora (Zeca e Campeões)");
   checar(et1.conferiuRenovacao === true, "renovação conferida");
   checar(drv1.alteracoes.length === 0, "etapa 1: só prepara, não altera nada sozinha");
+  const soCob = await Motor.prepararStatusVencidos(new DriverFalso(), new ArmFalso(), { tipo: "cobrancas" });
+  checar(soCob.plano.length === 5 && soCob.plano.every((p) => p.motivo !== "renovacao"), "checar cobranças: só vencimento → INADIMPLENTE");
+  const soCon = await Motor.prepararStatusVencidos(new DriverFalso(), new ArmFalso(), { tipo: "contratos" });
+  checar(soCon.plano.length === 3 && soCon.plano.every((p) => p.motivo === "renovacao"), "checar contratos: só renovação → RENOVAR");
+  checar(et1.plano.length === soCob.plano.length + soCon.plano.length, "atualização geral = cobranças + contratos");
+  for (const [frase, tipo] of [["atualização geral", "geral"], ["checar cobranças vencidas", "cobrancas"], ["checar contratos vencidos", "contratos"],
+                               ["confere os contratos que venceram", "contratos"], ["marca os vencidos como inadimplente", "cobrancas"]]) {
+    const r = R.interpretarPalavrasChave(frase);
+    checar(r.acao === "status_vencidos" && r.tipo === tipo, `comando: "${frase}" -> ${r.tipo}`);
+  }
+  checar(R.interpretarPalavrasChave("confere no asaas quem pagou").acao === "conferir", "comando: 'no asaas' não vira nome de cliente");
   const armR = new ArmFalso(); const drvR = new DriverFalso();
   await Motor.aplicar(drvR, armR, { resultados: [], porcentagem: [], atualizados: [] }, ren);
   checar(drvR.alteracoes.length === 3 && drvR.alteracoes.every((a) => a[2] === "RENOVAR" && a[3] === "Status do Contrato" && a[1] === null),

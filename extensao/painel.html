@@ -24,8 +24,10 @@
     <section id="aba-conversa" class="aba ativa">
       <div id="chat"></div>
       <div id="atalhos">
-        <button data-cmd="status_vencidos" title="Etapa 1: só pelas datas (vencimento e renovação), sem olhar o Asaas">⏰ 1. Vencidos e renovações</button>
-        <button data-cmd="conferir" title="Etapa 2: confere no Asaas quem pagou">🔎 2. Conferir no Asaas</button>
+        <button data-cmd="status_vencidos" data-tipo="geral" title="Cobranças vencidas + contratos vencidos (só pelas datas)">🗂️ Atualização Geral</button>
+        <button data-cmd="conferir" title="Confere no Asaas quem pagou e prepara as atualizações">🔎 Conferir no Asaas</button>
+        <button data-cmd="status_vencidos" data-tipo="cobrancas" title="Vencimento passou -> Status do Pagamento INADIMPLENTE">⏰ Checar cobranças vencidas</button>
+        <button data-cmd="status_vencidos" data-tipo="contratos" title="Data de Renovação passou -> Status do Contrato RENOVAR">📄 Checar contratos vencidos</button>
         <button data-cmd="mensagens">✉️ Gerar mensagens</button>
         <button data-cmd="mensagem_cliente">👤 Mensagem p/ cliente</button>
       </div>

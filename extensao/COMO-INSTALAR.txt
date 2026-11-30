@@ -15,19 +15,22 @@ USAR
  - Primeira vez: ⚙️ Configurações -> cole o link da lista do ClickUp
    (aba "Visão Geral" da lista Gestão de Contratos & Cobranças) -> Salvar.
    Cole também os nomes ClickUp -> Asaas no quadro "Nomes".
- - Rotina recomendada:
-     ⏰ 1. Vencidos e renovações -> quem passou do vencimento vira INADIMPLENTE;
-                              quem passou da Data de Renovação tem o contrato
-                              marcado como RENOVAR (só pelas datas; não olha o
-                              Asaas; nenhuma data muda)
-     🔎 2. Conferir no Asaas -> vê quem já pagou e deixa pronto no Atualizar:
-                              pagou = PAGO + vencimento +1 mês;
-                              não pagou = continua INADIMPLENTE;
-                              não encontrado = só avisa, não mexe.
-     Sempre aparece a lista com caixinhas antes de alterar.
+ - Botões:
+     🗂️ Atualização Geral        -> faz as duas verificações abaixo de uma vez
+     ⏰ Checar cobranças vencidas -> quem passou do vencimento vira INADIMPLENTE
+                                    (só pela data; não olha o Asaas)
+     📄 Checar contratos vencidos -> quem passou da Data de Renovação tem o
+                                    contrato marcado como RENOVAR
+     🔎 Conferir no Asaas         -> vê quem já pagou e deixa pronto o Atualizar:
+                                    pagou = PAGO + vencimento +1 mês;
+                                    não pagou = continua INADIMPLENTE;
+                                    não encontrado = só avisa, não mexe.
+     Nenhuma data muda nas checagens, e sempre aparece a lista com caixinhas
+     antes de alterar qualquer coisa.
  - Procurar um cliente: "procura o Marcos", "como tá o Pedrinho?" -> mostra a
    ficha do ClickUp, as cobranças do Asaas e botões para a próxima tarefa.
- - Também dá para escrever do seu jeito: "marca os vencidos como inadimplente",
+ - Também dá para escrever do seu jeito: "checar cobranças vencidas", "checar contratos vencidos",
+   "atualização geral",
    "quem tá devendo?", "gera as mensagens",
    "mensagem pro Marcos, venceu 20/11/2026, sem juros".
  - Esteja logado no ClickUp e no Asaas no Edge.

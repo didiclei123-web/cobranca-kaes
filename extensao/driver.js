@@ -420,7 +420,11 @@
      * Lê direto da lista (sem abrir cada tarefa): nome, status, vencimento e Porcentagem.
      * Se uma data vier num formato desconhecido, marca para abrir só aquela tarefa.
      */
-    async listarTarefasClickup(statusAlvo) {
+    /**
+     * colunas: quais leituras extras fazer. { cobranca: Porcentagem + Status do Pagamento,
+     * contrato: Data de Renovação + Status do Contrato }. Sem informar = todas.
+     */
+    async listarTarefasClickup(statusAlvo, colunas = { cobranca: true, contrato: true }) {
       if (!(await this.urlAtual()).startsWith(this.cfg.clickup_url_lista)) await this.loginClickup();
       await esperarMs(1200);
       await this.exec(pgRolarParaEsquerda);
@@ -436,12 +440,17 @@
       });
 
       // colunas que interessam (a Porcentagem fica mais à direita)
-      const porc = await this.lerColuna("Porcentagem");
-      if (!porc) this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
-      const pag = await this.lerColuna("Status do Pagamento");
-      const renov = await this.lerColuna("Data de Renovação");
-      const contrato = renov ? await this.lerColuna("Status do Contrato") : null;
-      if (!renov || !contrato) this.avisar("Não achei as colunas Data de Renovação / Status do Contrato na lista; não vou conferir renovações.");
+      let porc, pag, renov, contrato;                     // undefined = não foi pedido; null = pedido, mas não achado
+      if (colunas.cobranca) {
+        porc = await this.lerColuna("Porcentagem");
+        if (!porc) this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
+        pag = await this.lerColuna("Status do Pagamento");
+      }
+      if (colunas.contrato) {
+        renov = await this.lerColuna("Data de Renovação");
+        contrato = renov ? await this.lerColuna("Status do Contrato") : null;
+        if (!renov || !contrato) this.avisar("Não achei as colunas Data de Renovação / Status do Contrato na lista; não vou conferir renovações.");
+      }
       await this.exec(pgRolarParaEsquerda);
 
       const todos = !statusAlvo;                       // null = todos os status (usado na busca de cliente)
@@ -453,8 +462,10 @@
           nome: t.nome, url: t.url, status: t.status,
           vencimento: d.data || null,
           vencimento_conhecido: !d.desconhecida,
-          porcentagem: porc && porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
-          status_pagamento: pag && pag.has(t.url) ? normalizarPagamento(pag.get(t.url)) : null,
+          ...(colunas.cobranca ? {
+            porcentagem: porc && porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
+            status_pagamento: pag && pag.has(t.url) ? normalizarPagamento(pag.get(t.url)) : null,
+          } : {}),
           ...(() => {
             if (!renov || !contrato) return {};                         // colunas não existem: não confere renovação
             const dr = renov.has(t.url) ? R.lerDataLista(renov.get(t.url), hojeIso) : { desconhecida: true };

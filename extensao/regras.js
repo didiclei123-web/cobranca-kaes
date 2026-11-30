@@ -172,23 +172,28 @@
 
   function interpretarPalavrasChave(texto) {
     const t = semAcento(texto);
-    const r = { acao: null, cliente: null, data_original: null, sem_juros: false };
+    const r = { acao: null, cliente: null, data_original: null, sem_juros: false, tipo: null };
     const busca = t.match(/^(?:me\s+)?(?:procur[ae]r?|busc[ae]r?|ach[ae]r?|encontr[ae]r?|ve|ver|olh[ae]r?|mostr[ae]r?|abr[ae]r?|puxa|confere|checa)\s+(?:ai\s+)?(?:(?:a|o)\s+)?(?:ficha\s+(?:d[oa]s?\s+|de\s+)?|cliente\s+|situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)(?:\s+(?:ai|pra mim|por favor|no clickup|no asaas))*[?!.]*$/) ||
                   t.match(/^como\s+(?:ta|esta|anda|fica|que ta)\s+(?:(?:a|o)\s+)?(?:situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)[?!.]*$/) ||
                   t.match(/^(?:qual\s+)?(?:a\s+)?(?:ficha|situacao)\s+(?:d[oa]s?|de)\s+(.{2,60}?)[?!.]*$/);
-    const generico = /^(?:os|as|quem|todos|todas|vencidos|inadimplentes|renovac|mensage|cobranc|lista|tudo|status|clientes|pagos)/;
+    const generico = /^(?:os|as|quem|todos|todas|vencidos|inadimplentes|renovac|mensage|cobranc|lista|tudo|status|clientes|pagos|contratos?|no|na|nos|nas|em|se)\b/;
+    const verbo = /\b(checa|checar|confere|conferir|verifica|verificar|ve|ver|olha|olhar|marca|marcar|atualiza|atualizar|roda|rodar|faz|fazer)\b/;
     if (/\b(para|pare|parar|cancela|cancelar|interromp)\b/.test(t) && t.split(" ").length <= 3) {
       r.acao = "parar";
+    } else if (/atualizacao geral|\batualiza(r)? (tudo|geral)|\bgeral\b/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos"; r.tipo = "geral";
+    } else if (/\bcontratos?\b.*\b(vencid|venc[ei]|renova)|\brenovac|\brenovar\b/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos"; r.tipo = "contratos";
+    } else if ((verbo.test(t) || /^cobrancas? vencidas?/.test(t)) && /\bcobrancas?\s+(vencid|atrasad)/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos"; r.tipo = "cobrancas";
     } else if (busca && !generico.test(busca[1].trim())) {
       r.acao = "procurar_cliente";
       r.cliente = busca[1].trim();
     } else if (/\b(ajuda|help|comandos|o que (voce|vc) faz)\b/.test(t)) {
       r.acao = "ajuda";
     } else if (/\b(atualiz|altera|marca|coloca|muda|passa|poe|bota)/.test(t) &&
-               /\b(inadimpl|status|vencid|atrasad|renova)/.test(t) && !/\bpago/.test(t) && !/asaas/.test(t)) {
-      r.acao = "status_vencidos";
-    } else if (/\b(renovac|renovar|renovaco)/.test(t) && !/asaas/.test(t)) {
-      r.acao = "status_vencidos";
+               /\b(inadimpl|status|vencid|atrasad)/.test(t) && !/\bpago/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos"; r.tipo = "cobrancas";
     } else if (/\b(atualiz|altera|marca|coloca|muda|empurra)/.test(t) &&
                /\b(pago|pagos|data|vencimento|porcentagem|clickup)/.test(t)) {
       r.acao = "atualizar";
