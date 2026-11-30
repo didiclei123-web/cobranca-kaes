@@ -195,6 +195,14 @@
       !!document.querySelector('input[type="password"]');
   }
 
+  function normalizarPagamento(txt) {
+    const t = R.semAcento(txt).toUpperCase();
+    if (t.startsWith("PAGO")) return "PAGO";
+    if (t.startsWith("INADIMPLENTE")) return "INADIMPLENTE";
+    if (t.startsWith("CRITICO")) return "CRÍTICO";
+    return "";
+  }
+
   // ------------------------------------------------------------ o driver
   class DriverEdge {
     constructor(cfg, { avisar = () => {}, pedirLogin = async () => {}, cancelado = () => false } = {}) {
@@ -325,6 +333,28 @@
       return total;
     }
 
+    /** Lê uma coluna inteira da lista (url -> texto). Retorna null se a coluna não existir. */
+    async lerColuna(nome) {
+      await this.exec(pgRolarTopo);
+      await esperarMs(400);
+      let prep = (await this.exec(pgPrepararColuna, [nome])) || {};
+      for (let i = 0; i < 3 && !prep.campo && (prep.achou || prep.rolou); i++) {
+        await esperarMs(900);                       // colunas da direita aparecem depois de rolar
+        prep = (await this.exec(pgPrepararColuna, [nome])) || {};
+      }
+      if (!prep.campo) return null;
+      const valores = new Map();
+      await this.varrerLista(async () => {
+        let novos = 0;
+        for (const v of (await this.exec(pgValoresColuna, [prep.campo])) || []) {
+          if (!valores.has(v.url)) { valores.set(v.url, v.valor); novos++; }
+        }
+        return novos;
+      });
+      await this.exec(pgRolarParaEsquerda);
+      return valores;
+    }
+
     /**
      * Lê direto da lista (sem abrir cada tarefa): nome, status, vencimento e Porcentagem.
      * Se uma data vier num formato desconhecido, marca para abrir só aquela tarefa.
@@ -344,27 +374,10 @@
         return novos;
       });
 
-      // coluna Porcentagem (fica mais à direita)
-      const porc = new Map();
-      await this.exec(pgRolarTopo);
-      await esperarMs(400);
-      let prep = (await this.exec(pgPrepararColuna, ["Porcentagem"])) || {};
-      for (let i = 0; i < 3 && !prep.campo && (prep.achou || prep.rolou); i++) {
-        await esperarMs(900);                       // colunas da direita aparecem depois de rolar
-        prep = (await this.exec(pgPrepararColuna, ["Porcentagem"])) || {};
-      }
-      const campo = prep.campo;
-      if (campo) {
-        await this.varrerLista(async () => {
-          let novos = 0;
-          for (const v of (await this.exec(pgValoresColuna, [campo])) || []) {
-            if (!porc.has(v.url)) { porc.set(v.url, v.valor); novos++; }
-          }
-          return novos;
-        });
-      } else {
-        this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
-      }
+      // colunas que interessam (a Porcentagem fica mais à direita)
+      const porc = await this.lerColuna("Porcentagem");
+      if (!porc) this.avisar("Não achei a coluna Porcentagem na lista; vou abrir só os vencidos para conferir.");
+      const pag = await this.lerColuna("Status do Pagamento");
       await this.exec(pgRolarParaEsquerda);
 
       const alvo = new Set(statusAlvo.map(R.semAcento));
@@ -375,7 +388,8 @@
           nome: t.nome, url: t.url, status: t.status,
           vencimento: d.data || null,
           vencimento_conhecido: !d.desconhecida,
-          porcentagem: porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
+          porcentagem: porc && porc.has(t.url) ? (R.semAcento(porc.get(t.url)) === "sim" ? "SIM" : "") : null,
+          status_pagamento: pag && pag.has(t.url) ? normalizarPagamento(pag.get(t.url)) : null,
         };
       });
       for (const s of statusAlvo) {
@@ -423,15 +437,20 @@
           if (R.lerData(valor) !== novaIso) problemas.push(`a data ficou ${valor || "?"} em vez de ${R.dataBr(novaIso)}`);
         }
       }
-      if (marcarPago && (await this.exec(pgCampo, ["Status do Pagamento"])).toUpperCase() !== "PAGO") {
+      // marcarPago: true = "PAGO" (compatível), ou o texto da opção ("PAGO", "INADIMPLENTE")
+      const opcao = marcarPago === true ? "PAGO" : marcarPago || null;
+      const atual = normalizarPagamento(await this.exec(pgCampo, ["Status do Pagamento"]));
+      if (opcao && opcao === "INADIMPLENTE" && atual === "CRÍTICO") {
+        this.avisar("Já estava CRÍTICO; não rebaixei para INADIMPLENTE.");
+      } else if (opcao && atual !== opcao) {
         if (!(await this.exec(pgClicarCampoPagamento))) {
           problemas.push("não achei o campo Status do Pagamento");
-        } else if (!(await this.esperar(pgClicarOpcao, ["PAGO"], 8))) {
-          problemas.push("não achei a opção PAGO");
+        } else if (!(await this.esperar(pgClicarOpcao, [opcao], 8))) {
+          problemas.push(`não achei a opção ${opcao}`);
         } else {
           await esperarMs(1500);
-          if ((await this.exec(pgCampo, ["Status do Pagamento"])).toUpperCase() !== "PAGO") {
-            problemas.push("Status do Pagamento não ficou PAGO");
+          if (normalizarPagamento(await this.exec(pgCampo, ["Status do Pagamento"])) !== opcao) {
+            problemas.push(`Status do Pagamento não ficou ${opcao}`);
           }
         }
       }

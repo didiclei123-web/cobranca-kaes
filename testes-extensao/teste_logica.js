@@ -66,6 +66,7 @@ const ASAAS = [
   ["DAVI ALVES BARROS", "R$ 2.263,79", D(38), "Confirmada"],
   ["MATEUS MOURA VIANA", "R$ 2.500,00", D(17), "Vencida"],
   ["LUCAS ANDRADE DE SOUSA", "R$ 4.000,00", D(2), "Recebida"],
+  ["ANDERSON SILVA GOMES", "R$ 5.500,00", D(3), "Aguardando pagamento"],   // remarcada (caso "sem juros")
 ];
 
 class DriverFalso {
@@ -120,11 +121,26 @@ class ArmFalso {
     && msgs[0].texto.includes(R.dataBr(D(12))), "mensagem com nome, data e link");
 
   const plano = Motor.planoAtualizacao(estado);
-  checar(plano.length === 4, "plano: 3 pagos + 1 porcentagem");
-  checar(plano.every((p) => p.nova_data === R.maisUmMes(p.vencimento)), "nova data = +1 mês");
+  checar(plano.length === 5, "plano: 3 pagos + 1 porcentagem + 1 marcar INADIMPLENTE");
+  checar(plano.filter((p) => p.motivo !== "inadimplente").every((p) => p.nova_data === R.maisUmMes(p.vencimento)), "nova data = +1 mês");
+  const inad = plano.find((p) => p.motivo === "inadimplente");
+  checar(inad && inad.nome.startsWith("Sortudo") && inad.nova_data === null && inad.valor_pagamento === "INADIMPLENTE",
+    "vencido no Asaas e PAGO no ClickUp: marcar INADIMPLENTE sem mexer na data");
+  const anderson = estado.resultados.find((r) => r.nome.startsWith("XyzPremios"));
+  checar(anderson.classificacao === "nao_encontrado" && anderson.busca === "sem_data", "remarcado continua 'não encontrado' (não assume)");
+  checar(anderson.proxima && anderson.proxima.vencimento === D(3), "mostra a cobrança mais próxima (a remarcada)");
+  checar(/PAGO no ClickUp/.test(anderson.alerta || "") && /conferir pessoalmente/.test(anderson.alerta), "aviso: PAGO no ClickUp sem pagamento no Asaas");
+  checar(!plano.some((p) => p.nome.startsWith("XyzPremios")), "não encontrado nunca entra no Atualizar");
+  const mateus = estado.resultados.find((r) => r.nome.includes("Mateus"));
+  checar(/Não achei cobrança/.test(mateus.alerta || "") && !/PAGO no ClickUp/.test(mateus.alerta), "não encontrado já INADIMPLENTE: aviso sem dizer PAGO");
   const feitos = [];
   await Motor.aplicar(drv, arm, estado, plano, { aoTerminarItem: (i, p) => feitos.push(p.length) });
-  checar(drv.alteracoes.length === 4 && drv.alteracoes.every((a) => a[2]), "4 alterações com PAGO");
+  checar(drv.alteracoes.length === 5, "5 alterações");
+  checar(drv.alteracoes.filter((a) => a[2] === "PAGO").length === 4 && drv.alteracoes.some((a) => a[2] === "INADIMPLENTE" && a[1] === null),
+    "4 PAGO com data nova + 1 INADIMPLENTE sem data");
+  const p2 = Motor.planoAtualizacao({ resultados: [{ nome: "X", url: "u", classificacao: "inadimplente", vencimento: D(5), status_pagamento_clickup: "CRÍTICO" },
+                                                   { nome: "Y", url: "v", classificacao: "inadimplente", vencimento: D(5), status_pagamento_clickup: "INADIMPLENTE" }], porcentagem: [] });
+  checar(p2.length === 0, "não rebaixa CRÍTICO nem repete INADIMPLENTE");
   checar(Motor.planoAtualizacao(arm.estado).length === 0, "não altera duas vezes");
 
   const linhas = await Motor.buscarCobrancasCliente(drv, arm, "Marcos");
@@ -144,7 +160,7 @@ class ArmFalso {
         const x = TAREFAS[Number(t.url.split("/")[1])];
         if (x[0].startsWith("Zeca")) return { ...t, vencimento: null, vencimento_conhecido: false, porcentagem: "" }; // data estranha
         if (x[0].startsWith("Lucas")) return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: null }; // sem coluna
-        return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: x[3] };
+        return { ...t, vencimento: x[2], vencimento_conhecido: true, porcentagem: x[3], status_pagamento: x[4] };
       });
     }
     async lerTarefa(url) { this.abertas.push(url); return super.lerTarefa(url); }
@@ -156,6 +172,8 @@ class ArmFalso {
   const rap = new DriverRapido(), arm2 = new ArmFalso();
   const e2 = await Motor.conferir(rap, arm2);
   const por2 = Object.fromEntries(e2.resultados.map((r) => [r.nome, r]));
+  const and2 = e2.resultados.find((r) => r.nome.startsWith("XyzPremios"));
+  checar(and2.proxima && /Aguardando/.test(and2.proxima.situacao) && /Aguardando/.test(and2.alerta), "rápida: aviso traz a situação da mais próxima");
   checar(rap.abertas.length === 2, `rápida: abriu só 2 tarefas (data estranha + sem porcentagem): ${rap.abertas.length}`);
   checar(por2["Zeca Premios - Davi Alves Barros"].classificacao === "pago", "rápida: data estranha resolvida abrindo a tarefa");
   checar(por2["Paulo Vítor Souza Lima - Paulo Som"].classificacao === "pago", "rápida: pago pelo ícone");
@@ -164,6 +182,21 @@ class ArmFalso {
   checar(por2["Sortudo da Rifa - Marcos Dantas"].cobrancas[0].link.includes("asaas.com/i/0"), "rápida: link do inadimplente");
   checar(JSON.stringify(e2.porcentagem.map((p) => p.nome)) === JSON.stringify(estado.porcentagem.map((p) => p.nome)), "rápida: mesma porcentagem");
   checar(JSON.stringify(Object.keys(por2).sort()) === JSON.stringify(Object.keys(por).sort()), "rápida: mesmo resultado da lenta");
+
+  // ---- Etapa 1: vencidos -> INADIMPLENTE só pela data
+  const drv1 = new DriverFalso(), arm1 = new ArmFalso();
+  const et1 = await Motor.prepararStatusVencidos(drv1, arm1);
+  const nomes1 = et1.plano.map((p) => p.nome.split(" ")[0]).sort();
+  checar(JSON.stringify(nomes1) === JSON.stringify(["Campeões", "Lucas", "Paulo", "Sortudo", "XyzPremios"]),
+    "etapa 1: todos que venceram e não estão INADIMPLENTE: " + nomes1);
+  checar(et1.plano.every((p) => p.valor_pagamento === "INADIMPLENTE" && p.nova_data === null), "etapa 1: só INADIMPLENTE, sem mexer em data");
+  checar(et1.plano.find((p) => p.nome.startsWith("Campeões")).marcado_padrao === false, "etapa 1: porcentagem vem desmarcado");
+  checar(et1.plano.filter((p) => p.marcado_padrao).length === 4, "etapa 1: 4 marcados por padrão");
+  checar(et1.jaInadimplentes.length === 2, "etapa 1: Zeca e Mateus já estavam INADIMPLENTE");
+  checar(!et1.plano.some((p) => p.nome.startsWith("ABPremiações")) && !et1.plano.some((p) => p.nome.startsWith("Fulano")),
+    "etapa 1: não mexe em quem ainda não venceu nem em quem não tem data");
+  checar(drv1.alteracoes.length === 0, "etapa 1: só prepara, não altera nada sozinha");
+  checar(arm1.estado === null, "etapa 1: não apaga a última conferência");
 
   let parou = false;
   try { await Motor.conferir(drv, arm, { cancelado: () => true }); } catch (e) { parou = e instanceof Motor.Cancelado; }

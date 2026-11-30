@@ -47,6 +47,7 @@ COBRANCAS = [  # id, cliente, valor, vencimento, situacao, icone
     ["c4", "DAVI ALVES BARROS", "R$ 2.263,79", D(38), "Confirmada", "clock-filled"],
     ["c5", "MATEUS MOURA VIANA", "R$ 2.500,00", D(17), "Vencida", "x-filled"],
     ["c6", "LUCAS ANDRADE DE SOUSA", "R$ 4.000,00", D(2), "Recebida", "check-filled"],
+    ["c7", "ANDERSON SILVA GOMES", "R$ 5.500,00", D(3), "Aguardando pagamento", "clock-filled"],  # remarcada
 ]
 
 ALTERACOES = []  # registro do que a extensão alterou
@@ -98,6 +99,7 @@ function conteudo(t, campo){
   if (campo==='dueDate') return '<cu-date-cell data-field="dueDate"><div>'+(t.rotulo?'<button aria-label="Data de vencimento: '+t.rotulo+'">'+t.rotulo+'</button>':'')+'</div></cu-date-cell>';
   if (campo==='cf_porc') return '<cu-labels-cell data-field="cf_porc">'+(t.porc||'–')+'</cu-labels-cell>';
   if (campo==='status') return '<div data-field="status">'+t.status.toUpperCase()+'</div>';
+  if (campo==='cf_pag') return '<div data-field="cf_pag">'+(t.pag||'–')+'</div>';
   return '<div data-field="'+campo+'">–</div>';
 }
 function desenhar(){
@@ -210,7 +212,7 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/clickup/lista":
-            lista = [{"id": k, "nome": v[0], "status": v[1], "rotulo": rotulo_clickup(k, v[2]), "porc": v[3],
+            lista = [{"id": k, "nome": v[0], "status": v[1], "rotulo": rotulo_clickup(k, v[2]), "porc": v[3], "pag": v[4],
                       "desc": i % 3 == 0} for i, (k, v) in enumerate(TAREFAS.items())]
             return self.responder(PAG_LISTA.replace("__TAREFAS__", json.dumps(lista, ensure_ascii=False)))
         if u.path.startswith("/clickup/t/"):

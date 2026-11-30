@@ -59,6 +59,7 @@ label .sub { font-weight: 400; }
 .c-inadimplente { background: var(--inadimplente); } .c-pago { background: var(--pago); }
 .c-aguardando, .c-outro { background: var(--aguardando); } .c-nao_encontrado { background: var(--nao_encontrado); }
 .c-porcentagem { background: var(--porcentagem); }
+.item-up.c-inadimplente { background: var(--inadimplente); }
 .msg { white-space: pre-wrap; font-size: 12.5px; margin: 6px 0; }
 .item-up { display: flex; gap: 8px; align-items: flex-start; }
 .item-up input { width: auto; margin-top: 3px; }

@@ -72,17 +72,54 @@ with sync_playwright() as pw:
     painel.wait_for_function("() => document.querySelector('#cfgAviso').textContent.includes('Salvo')")
     checar(True, "configurações salvas pelo formulário")
 
-    # ---------------- conferir (pedido informal)
+    from datetime import date
+    import calendar
+
+    def mais1(d):
+        a_, m_ = (d.year + (d.month == 12), d.month % 12 + 1)
+        return date(a_, m_, min(d.day, calendar.monthrange(a_, m_)[1]))
+
+    def esperar_fim(limite=400000):
+        painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
+        try:
+            painel.wait_for_function("() => window.__painel.S.ocupado === false", timeout=limite)
+        except Exception:
+            print("TIMEOUT. Abas:", [p.url for p in ctx.pages])
+
+    def aplicar_tudo_marcado():
+        painel.click("#aplicar")
+        esperar_fim(180000)
+
+    # ================= ETAPA 1: marcar vencidos (só pela data)
     painel.click("#abas button[data-aba=conversa]")
+    ab0 = estado_servidor()["aberturas"]["tarefas"]
+    painel.fill("#cmd", "marca os vencidos como inadimplente")
+    painel.press("#cmd", "Enter")
+    esperar_fim()
+    ab1 = estado_servidor()["aberturas"]["tarefas"] - ab0
+    plano1 = painel.evaluate("window.__painel.S.plano.map(p => [p.nome, p.valor_pagamento, p.nova_data, p._marcado])")
+    nomes1 = sorted(p[0].split(" ")[0] for p in plano1)
+    checar(nomes1 == ["Campeões", "Lucas", "Paulo", "Sortudo", "XyzPremios"], f"etapa 1: separou os vencidos não marcados: {nomes1}")
+    checar(all(p[1] == "INADIMPLENTE" and p[2] is None for p in plano1), "etapa 1: só INADIMPLENTE, sem mexer em data")
+    checar([p[3] for p in plano1 if p[0].startswith("Campeões")] == [False], "etapa 1: porcentagem veio desmarcado")
+    checar(ab1 == 1, f"etapa 1: abriu só 1 tarefa (data estranha): {ab1}")
+    checar(estado_servidor()["alteracoes"] == [], "etapa 1: nada alterado antes de aplicar")
+    aplicar_tudo_marcado()
+    t = estado_servidor()["tarefas"]
+    checar(all(t[k][4] == "INADIMPLENTE" for k in ("a1", "a2", "a5", "a6")), "etapa 1: os 4 marcados viraram INADIMPLENTE")
+    checar(t["a1"][2] == SF.br(SF.D(12)) and t["a2"][2] == SF.br(SF.D(7)), "etapa 1: datas não mudaram")
+    checar(t["a7"][4] == "PAGO", "etapa 1: porcentagem (desmarcado) não foi alterado")
+    checar(t["a8"][4] == "PAGO", "etapa 1: quem ainda não venceu não foi alterado")
+
+    # ================= ETAPA 2: conferir no Asaas (pedido informal)
+    painel.click("#abas button[data-aba=conversa]")
+    ab0 = estado_servidor()["aberturas"]
+    ab0 = (ab0["tarefas"], ab0["cobrancas"])
     painel.fill("#cmd", "e aí, quem tá devendo?")
     inicio = time.time()
     painel.press("#cmd", "Enter")
-    painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
-    try:
-        painel.wait_for_function("() => window.__painel.S.ocupado === false", timeout=400000)
-    except Exception:
-        print("TIMEOUT. Abas:", [p.url for p in ctx.pages])
-    print("---- CHAT ----\n" + painel.inner_text("#chat")[-2500:] + "\n--------------", flush=True)
+    esperar_fim()
+    print("---- CHAT ----\n" + painel.inner_text("#chat")[-1800:] + "\n--------------", flush=True)
     estado = painel.evaluate("window.__painel.S.estado")
     checar(estado is not None, "conferência terminou")
     por = {r["nome"]: r for r in (estado or {}).get("resultados", [])}
@@ -91,47 +128,45 @@ with sync_playwright() as pw:
     checar(por.get("Zeca Premios - Davi Alves Barros", {}).get("classificacao") == "pago", "cartão confirmado = pago")
     checar(por.get("[Luiz Augusto] Mateus Moura Viana [Mensalista]", {}).get("busca") == "sem_data", "sem cobrança na data")
     checar(por.get("Lucas show premiações", {}).get("classificacao") == "pago", "achado pelo quadro de nomes")
-    checar(por.get("XyzPremios - Anderson Silva Gomes", {}).get("classificacao") == "nao_encontrado", "não encontrado")
-    checar(len(por) == 6, f"6 vencidos conferidos (achou {len(por)}) — rolagem da lista funcionou")
+    checar(por.get("XyzPremios - Anderson Silva Gomes", {}).get("classificacao") == "nao_encontrado", "remarcado = não encontrado (não assume)")
+    checar(len(por) == 6, f"6 vencidos conferidos (achou {len(por)})")
     checar([p["nome"] for p in estado["porcentagem"]] == ["Campeões da Pista - Daniel Alves de Souza Filho"], "porcentagem")
     checar(estado["sem_data"] == ["Fulano Premios"], "tarefa sem data")
     link = por["Sortudo da Rifa - Marcos Dantas"]["cobrancas"][0]["link"]
     checar(link.endswith("/i/c1fatura"), "pegou o link da fatura: " + link)
-    checar("inadimplente" in painel.inner_text("#chat"), "responde com o resumo na conversa")
+    chat = painel.inner_text("#chat")
+    checar("XyzPremios" in chat and "conferir pessoalmente" in chat and SF.br(SF.D(3)) in chat,
+           "avisa na conversa o não encontrado, com a cobrança mais próxima")
     ab = estado_servidor()["aberturas"]
-    print(f"     conferência levou {time.time() - inicio:.0f}s; abriu {ab['tarefas']} tarefa(s) e {ab['cobrancas']} cobrança(s)")
-    checar(ab["tarefas"] == 1, f"só abriu 1 tarefa (a da data estranha): {ab['tarefas']}")
-    checar(ab["cobrancas"] == 1, f"só abriu 1 cobrança (a vencida, para o link): {ab['cobrancas']}")
+    print(f"     conferência levou {time.time() - inicio:.0f}s; abriu {ab['tarefas'] - ab0[0]} tarefa(s) e {ab['cobrancas'] - ab0[1]} cobrança(s)")
+    checar(ab["tarefas"] - ab0[0] == 1, "etapa 2: só abriu 1 tarefa (data estranha)")
+    checar(ab["cobrancas"] - ab0[1] == 1, "etapa 2: só abriu 1 cobrança (a vencida, para o link)")
 
-    # ---------------- mensagens
+    # Atualizar já vem pronto
+    plano2 = painel.evaluate("window.__painel.S.plano.map(p => [p.nome, p.valor_pagamento, p.nova_data])")
+    nomes2 = sorted(p[0].split(" ")[0] for p in plano2)
+    checar(nomes2 == ["Campeões", "Lucas", "Paulo", "Zeca"], f"etapa 2: Atualizar já pronto com quem pagou + porcentagem: {nomes2}")
+    checar(all(p[1] == "PAGO" and p[2] for p in plano2), "etapa 2: todos PAGO com data nova")
+    checar(not any(p[0].startswith(("Sortudo", "XyzPremios", "[Luiz")) for p in plano2),
+           "etapa 2: inadimplente já marcado e não encontrados ficam de fora")
+    painel.click("#abas button[data-aba=atualizar]")
+    painel.locator("#listaAtualizar .cartao", has_text="Lucas show").locator("input").uncheck()
+    aplicar_tudo_marcado()
+    t = estado_servidor()["tarefas"]
+    checar(t["a2"][4] == "PAGO" and t["a2"][2] == SF.br(mais1(SF.D(7))), f"Paulo: PAGO e +1 mês digitado de verdade ({t['a2'][2]})")
+    checar(t["a3"][4] == "PAGO" and t["a3"][2] == SF.br(mais1(SF.D(38))), "Zeca: PAGO e +1 mês")
+    checar(t["a7"][4] == "PAGO" and t["a7"][2] == SF.br(mais1(SF.D(12))), "Campeões (porcentagem): PAGO e +1 mês")
+    checar(t["a5"][4] == "INADIMPLENTE" and t["a5"][2] == SF.br(SF.D(2)), "Lucas (desmarcado): continua como estava")
+    checar(t["a1"][4] == "INADIMPLENTE" and t["a1"][2] == SF.br(SF.D(12)), "Sortudo (não pagou): continua INADIMPLENTE, data igual")
+    checar(t["a6"][2] == SF.br(SF.D(7)), "XyzPremios (não encontrado): data não mudou")
+    checar(painel.inner_text("#listaAtualizar").count("✓ feito") == 3, "3 marcados como feitos na tela")
+
+    # ================= mensagens
+    painel.click("#abas button[data-aba=conversa]")
     painel.click("#atalhos button[data-cmd=mensagens]")
     painel.wait_for_function("() => window.__painel.S.mensagens.length > 0")
     txt = painel.inner_text("#listaMensagens")
     checar("Olá, Marcos!" in txt and "/i/c1fatura" in txt and SF.br(SF.D(12)) in txt, "mensagem com nome, data e link")
-
-    # ---------------- atualizar (desmarca 1, aplica os outros)
-    painel.click("#abas button[data-aba=conversa]")
-    painel.click("#atalhos button[data-cmd=atualizar]")
-    painel.wait_for_selector("#listaAtualizar .cartao")
-    checar(painel.locator("#listaAtualizar .cartao").count() == 4, "4 para atualizar (3 pagos + 1 porcentagem)")
-    painel.locator("#listaAtualizar .cartao", has_text="Lucas show").locator("input").uncheck()
-    painel.click("#aplicar")
-    painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
-    painel.wait_for_function("() => window.__painel.S.ocupado === false", timeout=180000)
-    srv = estado_servidor()
-    t = srv["tarefas"]
-    from datetime import date
-    def mais1(d):
-        a, m = (d.year + (d.month == 12), d.month % 12 + 1)
-        import calendar
-        return date(a, m, min(d.day, calendar.monthrange(a, m)[1]))
-    checar(t["a2"][2] == SF.br(mais1(SF.D(7))), f"Paulo: data +1 mês digitada de verdade ({t['a2'][2]})")
-    checar(t["a3"][4] == "PAGO" and t["a3"][2] == SF.br(mais1(SF.D(38))), "Zeca: virou PAGO e data +1 mês")
-    checar(t["a7"][2] == SF.br(mais1(SF.D(12))), "Campeões (porcentagem): data +1 mês")
-    checar(t["a5"][2] == SF.br(SF.D(2)), "Lucas (desmarcado): não foi alterado")
-    checar(t["a1"][2] == SF.br(SF.D(12)), "inadimplente não foi alterado")
-    res = painel.inner_text("#listaAtualizar")
-    checar(res.count("✓ feito") == 3, "3 marcados como feitos na tela")
 
     # ---------------- mensagem para cliente com 'sem juros'
     painel.click("#abas button[data-aba=conversa]")

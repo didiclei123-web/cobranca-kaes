@@ -44,30 +44,46 @@
     return r;
   }
 
+  /** Cobrança com data mais perto do vencimento (em empate, a posterior). Nunca é usada para alterar nada. */
+  function cobrancaMaisProxima(linhas, vencimento) {
+    const dias = (iso) => Date.UTC(...iso.split("-").map((n, i) => (i === 1 ? Number(n) - 1 : Number(n)))) / 86400000;
+    let melhor = null, dist = Infinity;
+    for (const l of linhas || []) {
+      if (!l.vencimento || !vencimento) continue;
+      const d = dias(l.vencimento) - dias(vencimento);
+      const peso = Math.abs(d) - (d > 0 ? 0.1 : 0);
+      if (peso < dist) { dist = peso; melhor = l; }
+    }
+    return melhor && { cliente: melhor.cliente, valor: melhor.valor, vencimento: melhor.vencimento,
+                       situacao: melhor.situacao_lista || "" };
+  }
+
   // ---------------------------------------------------------------- 1. Conferir
-  async function conferir(driver, arm, { avisar = () => {}, progresso = () => {}, cancelado = () => false } = {}) {
+  /**
+   * Lê o ClickUp (direto da lista; só abre uma tarefa quando falta algo) e separa:
+   * vencidos, porcentagem (vencidos com Porcentagem = SIM), sem data e todos.
+   */
+  async function lerClickup(driver, arm, { avisar = () => {}, progresso = () => {}, cancelado = () => false, partes = 1 } = {}) {
     const checar = () => { if (cancelado()) throw new Cancelado(); };
     const cfg = await arm.config();
-    const mapa = await arm.mapa();
     const dia = R.hoje();
-
     avisar("Lendo a lista do ClickUp...");
     await driver.loginClickup();
     const tarefas = await driver.listarTarefasClickup(cfg.status_alvo);
     avisar(`${tarefas.length} tarefas nos status escolhidos.`);
-
     const vencidos = [], porcentagem = [], semData = [];
-    const total = Math.max(tarefas.length * 2, 1);
+    const total = Math.max(tarefas.length * partes, 1);
     let abertas = 0;
     for (let i = 0; i < tarefas.length; i++) {
       checar();
       const t = tarefas[i];
       progresso(i + 1, total, `ClickUp: ${t.nome}`);
-      // a lista já traz data e porcentagem; só abre a tarefa se faltou algo importante
+      // a lista já traz data, porcentagem e status do pagamento; só abre a tarefa se faltou algo importante
       const faltaData = t.vencimento_conhecido === false || t.vencimento === undefined;
       const venceu = t.vencimento && t.vencimento < dia;
       const faltaPorc = venceu && (t.porcentagem === null || t.porcentagem === undefined);
-      if (faltaData || faltaPorc) {
+      const faltaPag = venceu && (t.status_pagamento === null || t.status_pagamento === undefined) && t.vencimento_conhecido !== undefined;
+      if (faltaData || faltaPorc || faltaPag) {
         try {
           Object.assign(t, await driver.lerTarefa(t.url));
           abertas++;
@@ -76,11 +92,49 @@
           continue;
         }
       }
+      if (t.status_pagamento) t.status_pagamento = normalizarPag(t.status_pagamento);
       if (!t.vencimento) semData.push(t);
       else if (t.vencimento < dia) (R.semAcento(t.porcentagem) === "sim" ? porcentagem : vencidos).push(t);
     }
+    if (abertas) avisar(`${abertas} tarefa(s) precisaram ser abertas para confirmar data, porcentagem ou status.`);
+    return { dia, tarefas, vencidos, porcentagem, semData };
+  }
 
-    if (abertas) avisar(`${abertas} tarefa(s) precisaram ser abertas para confirmar a data ou a porcentagem.`);
+  function normalizarPag(txt) {
+    const t = R.semAcento(txt).toUpperCase();
+    if (t.startsWith("PAGO")) return "PAGO";
+    if (t.startsWith("INADIMPLENTE")) return "INADIMPLENTE";
+    if (t.startsWith("CRITICO")) return "CRÍTICO";
+    return "";
+  }
+
+  // ---------------------------------------------------------------- Etapa 1: vencidos -> INADIMPLENTE (só pela data)
+  /**
+   * Quem já passou do vencimento e não está INADIMPLENTE/CRÍTICO vira INADIMPLENTE (a data não muda).
+   * Não consulta o Asaas. Porcentagem = SIM entra desmarcado (normalmente não é cobrança atrasada).
+   */
+  async function prepararStatusVencidos(driver, arm, opcoes = {}) {
+    const leitura = await lerClickup(driver, arm, opcoes);
+    const plano = [];
+    const ja = [];
+    for (const t of [...leitura.vencidos, ...leitura.porcentagem]) {
+      const porc = R.semAcento(t.porcentagem) === "sim";
+      if (["INADIMPLENTE", "CRÍTICO"].includes(t.status_pagamento)) { ja.push(t); continue; }
+      plano.push({ nome: t.nome, url: t.url, motivo: porc ? "venceu_porcentagem" : "venceu", vencimento: t.vencimento,
+                   nova_data: null, valor_pagamento: "INADIMPLENTE", antes: t.status_pagamento || "",
+                   marcado_padrao: !porc });
+    }
+    return { plano, jaInadimplentes: ja, semData: leitura.semData.map((t) => t.nome), dia: leitura.dia };
+  }
+
+  // ---------------------------------------------------------------- Etapa 2: Conferir no Asaas
+  async function conferir(driver, arm, { avisar = () => {}, progresso = () => {}, cancelado = () => false } = {}) {
+    const checar = () => { if (cancelado()) throw new Cancelado(); };
+    const mapa = await arm.mapa();
+    const { dia, tarefas, vencidos, porcentagem, semData } =
+      await lerClickup(driver, arm, { avisar, progresso, cancelado, partes: 2 });
+    const total = Math.max(tarefas.length * 2, 1);
+
     avisar(`${vencidos.length} vencidos para conferir no Asaas, ${porcentagem.length} de porcentagem.`);
     if (vencidos.length) await driver.loginAsaas();
     const resultados = [];
@@ -98,7 +152,7 @@
       }
       const r = {
         nome: t.nome, url: t.url, status_clickup: t.status, vencimento: t.vencimento,
-        status_pagamento_clickup: t.status_pagamento || "", busca: achado.status,
+        status_pagamento_clickup: t.status_pagamento == null ? null : t.status_pagamento, busca: achado.status,
         cobrancas: [], classificacao: null, confirmar_nome: false, detalhe: [],
       };
       if (achado.status === "ok") {
@@ -120,6 +174,15 @@
       } else {
         r.classificacao = "nao_encontrado";
         r.detalhe = achado.linhas.slice(0, 8).map((l) => `${l.cliente} — ${R.dataBr(l.vencimento) || "?"} — ${l.valor}`);
+        r.proxima = cobrancaMaisProxima(achado.linhas, t.vencimento);
+        {
+          r.alerta = (r.status_pagamento_clickup === "PAGO"
+              ? `Está PAGO no ClickUp, mas não tem cobrança paga nem vencida no Asaas em ${R.dataBr(t.vencimento)}. `
+              : `Não achei cobrança paga nem vencida no Asaas em ${R.dataBr(t.vencimento)}. `) +
+            (r.proxima ? `A cobrança mais próxima é de ${R.dataBr(r.proxima.vencimento)} (${r.proxima.valor}, ` +
+                         `${r.proxima.situacao || "situação não informada"}). ` : "Não achei nenhuma cobrança desse cliente. ") +
+            "Melhor conferir pessoalmente.";
+        }
       }
       avisar(`${t.nome} → ${r.classificacao}`);
       resultados.push(r);
@@ -150,6 +213,7 @@
     bloco("AGUARDANDO / OUTROS", res.filter((r) => ["aguardando", "outro"].includes(r.classificacao)), cob);
     bloco("NÃO ENCONTRADOS NO ASAAS", res.filter((r) => r.classificacao === "nao_encontrado"),
       (r) => `  • ${r.nome} — venc. ${R.dataBr(r.vencimento)} — ${MOTIVOS[r.busca] || r.busca}` +
+             (r.alerta ? `\n      ⚠️ ${r.alerta}` : "") +
              (r.detalhe || []).map((d) => `\n      - ${d}`).join(""));
     bloco("PORCENTAGEM = SIM (não conferidos no Asaas)", estado.porcentagem,
       (p) => `  • ${p.nome} — venc. ${R.dataBr(p.vencimento)}`);
@@ -178,12 +242,20 @@
     const feitos = new Set(estado.atualizados || []);
     const plano = [];
     for (const r of estado.resultados) {
-      if (r.classificacao === "pago" && !feitos.has(r.url)) plano.push({ nome: r.nome, url: r.url, motivo: "pago", vencimento: r.vencimento });
+      if (feitos.has(r.url)) continue;
+      if (r.classificacao === "pago") {
+        plano.push({ nome: r.nome, url: r.url, motivo: "pago", vencimento: r.vencimento,
+                     nova_data: R.maisUmMes(r.vencimento), valor_pagamento: "PAGO" });
+      } else if (r.classificacao === "inadimplente" && !["INADIMPLENTE", "CRÍTICO"].includes(r.status_pagamento_clickup)) {
+        // vencido no Asaas mas não marcado no ClickUp: marca INADIMPLENTE e NÃO mexe na data
+        plano.push({ nome: r.nome, url: r.url, motivo: "inadimplente", vencimento: r.vencimento,
+                     nova_data: null, valor_pagamento: "INADIMPLENTE", antes: r.status_pagamento_clickup });
+      }
     }
     for (const p of estado.porcentagem) {
-      if (!feitos.has(p.url)) plano.push({ nome: p.nome, url: p.url, motivo: "porcentagem", vencimento: p.vencimento });
+      if (!feitos.has(p.url)) plano.push({ nome: p.nome, url: p.url, motivo: "porcentagem", vencimento: p.vencimento,
+                                           nova_data: R.maisUmMes(p.vencimento), valor_pagamento: "PAGO" });
     }
-    plano.forEach((it) => { it.nova_data = R.maisUmMes(it.vencimento); });
     return plano;
   }
 
@@ -193,7 +265,7 @@
       if (cancelado()) throw new Cancelado();
       let problemas;
       try {
-        problemas = await driver.alterarTarefa(item.url, item.nova_data, true);
+        problemas = await driver.alterarTarefa(item.url, item.nova_data, item.valor_pagamento || "PAGO");
       } catch (e) {
         problemas = [e.message];
       }
@@ -244,8 +316,8 @@
   }
 
   const Motor = {
-    conferir, relatorioTexto, mensagensInadimplentes, planoAtualizacao, aplicar,
-    buscarCobrancasCliente, mensagemDaCobranca, localizarNoAsaas, MOTIVOS, DICAS_ICONE, Cancelado,
+    conferir, lerClickup, prepararStatusVencidos, relatorioTexto, mensagensInadimplentes, planoAtualizacao, aplicar,
+    buscarCobrancasCliente, mensagemDaCobranca, localizarNoAsaas, cobrancaMaisProxima, MOTIVOS, DICAS_ICONE, Cancelado,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
   raiz.Motor = Motor;

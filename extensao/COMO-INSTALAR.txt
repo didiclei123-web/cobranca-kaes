@@ -15,8 +15,17 @@ USAR
  - Primeira vez: ⚙️ Configurações -> cole o link da lista do ClickUp
    (aba "Visão Geral" da lista Gestão de Contratos & Cobranças) -> Salvar.
    Cole também os nomes ClickUp -> Asaas no quadro "Nomes".
- - Use os botões ou escreva do seu jeito: "quem tá devendo?",
-   "gera as mensagens", "mensagem pro Marcos, venceu 20/11/2026, sem juros".
+ - Rotina recomendada:
+     ⏰ 1. Marcar vencidos   -> quem passou do vencimento vira INADIMPLENTE
+                              (só pela data; não olha o Asaas; data não muda)
+     🔎 2. Conferir no Asaas -> vê quem já pagou e deixa pronto no Atualizar:
+                              pagou = PAGO + vencimento +1 mês;
+                              não pagou = continua INADIMPLENTE;
+                              não encontrado = só avisa, não mexe.
+     Sempre aparece a lista com caixinhas antes de alterar.
+ - Também dá para escrever do seu jeito: "marca os vencidos como inadimplente",
+   "quem tá devendo?", "gera as mensagens",
+   "mensagem pro Marcos, venceu 20/11/2026, sem juros".
  - Esteja logado no ClickUp e no Asaas no Edge.
  - Enquanto ela digita datas no ClickUp, o Edge mostra uma faixa
    "Cobranças KAES começou a depurar este navegador". É normal.

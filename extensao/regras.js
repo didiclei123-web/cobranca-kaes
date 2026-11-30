@@ -168,7 +168,7 @@
   }
 
   // ------------------------------------------------------------------ comandos
-  const ACOES = ["conferir", "mensagens", "atualizar", "mensagem_cliente", "ajuda", "parar"];
+  const ACOES = ["status_vencidos", "conferir", "mensagens", "atualizar", "mensagem_cliente", "ajuda", "parar"];
 
   function interpretarPalavrasChave(texto) {
     const t = semAcento(texto);
@@ -177,6 +177,9 @@
       r.acao = "parar";
     } else if (/\b(ajuda|help|comandos|o que (voce|vc) faz)\b/.test(t)) {
       r.acao = "ajuda";
+    } else if (/\b(atualiz|altera|marca|coloca|muda|passa|poe|bota)/.test(t) &&
+               /\b(inadimpl|status|vencid|atrasad)/.test(t) && !/\bpago/.test(t) && !/asaas/.test(t)) {
+      r.acao = "status_vencidos";
     } else if (/\b(atualiz|altera|marca|coloca|muda|empurra)/.test(t) &&
                /\b(pago|pagos|data|vencimento|porcentagem|clickup)/.test(t)) {
       r.acao = "atualizar";

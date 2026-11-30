@@ -106,10 +106,47 @@
       diz(`Pronto! ${cont.inadimplente || 0} inadimplente(s), ${cont.pago || 0} pago(s), ` +
           `${cont.nao_encontrado || 0} não encontrado(s) no Asaas e ${cont.porcentagem || 0} de porcentagem.\n` +
           `Veja tudo na aba Resultados. Quer que eu gere as mensagens de cobrança?`);
+      for (const r of estado.resultados.filter((x) => x.alerta)) {
+        bolha("ela", `⚠️ ${r.nome}\n${r.alerta}`);
+      }
+      S.plano = M.planoAtualizacao(estado);
+      S.planoEstado = null;
+      renderAtualizar();
+      const nPago = S.plano.filter((p) => p.valor_pagamento === "PAGO").length;
+      const nInad = S.plano.length - nPago;
+      if (S.plano.length) {
+        diz("Já deixei pronto na aba Atualizar:" + (nPago ? `\n• ${nPago} que pagaram → PAGO e vencimento +1 mês` : "") +
+            (nInad ? `\n• ${nInad} que não pagaram → INADIMPLENTE (data mantida)` : "") +
+            "\nQuem não encontrei no Asaas eu não mexo.");
+      }
       const acoes = el("div", { className: "acoes" },
+        el("button", { className: "secundario", textContent: "✅ Revisar e aplicar", onclick: () => irPara("atualizar") }),
         el("button", { className: "secundario", textContent: "✉️ Gerar mensagens", onclick: cmdMensagens }),
         el("button", { className: "secundario", textContent: "📋 Ver resultados", onclick: () => irPara("resultados") }));
       bolha("ela", acoes);
+    });
+  }
+
+  async function cmdStatusVencidos() {
+    await trabalhar("Lendo vencimentos...", async (driver) => {
+      diz("Etapa 1: vou ler a lista do ClickUp e separar quem já passou do vencimento para marcar como INADIMPLENTE. " +
+          "Não olho o Asaas agora e não mudo nenhuma data.");
+      const r = await M.prepararStatusVencidos(driver, Arm, { avisar: registro, progresso, cancelado: () => S.cancelar });
+      S.plano = r.plano;
+      S.planoEstado = { resultados: [], porcentagem: [], atualizados: [], data: r.dia };  // não mistura com a conferência
+      renderAtualizar();
+      const normais = r.plano.filter((p) => p.marcado_padrao).length;
+      const porc = r.plano.length - normais;
+      if (!r.plano.length) {
+        diz(`Nenhum vencido para marcar. ${r.jaInadimplentes.length ? r.jaInadimplentes.length + " já estão como INADIMPLENTE/CRÍTICO." : ""}\n` +
+            "Próximo passo: 🔎 2. Conferir no Asaas.");
+        return;
+      }
+      diz(`${normais} vencido(s) para marcar como INADIMPLENTE` +
+          (porc ? ` e ${porc} de porcentagem (deixei desmarcado, porque normalmente não é atraso)` : "") +
+          (r.jaInadimplentes.length ? `. ${r.jaInadimplentes.length} já estavam como INADIMPLENTE/CRÍTICO` : "") +
+          ".\nConfira na aba Atualizar e clique em Aplicar. Depois, rode 🔎 2. Conferir no Asaas para ver quem já pagou.");
+      irPara("atualizar");
     });
   }
 
@@ -131,9 +168,13 @@
   function cmdAtualizar() {
     if (!estadoOk()) return;
     S.plano = M.planoAtualizacao(S.estado);
+    S.planoEstado = null;
     renderAtualizar();
-    if (!S.plano.length) { diz("Nada para atualizar (ou já foi atualizado)."); return; }
-    diz(`Separei ${S.plano.length} cliente(s) para marcar como PAGO e empurrar o vencimento. ` +
+    if (!S.plano.length) { diz("Nada para atualizar (ou já foi atualizado). Para marcar vencidos pela data, use ⏰ 1. Marcar vencidos."); return; }
+    const nPago = S.plano.filter((p) => p.motivo !== "inadimplente").length;
+    const nInad = S.plano.length - nPago;
+    diz((nPago ? `${nPago} para marcar como PAGO e empurrar o vencimento. ` : "") +
+        (nInad ? `${nInad} vencido(s) no Asaas que estão como PAGO no ClickUp, para marcar como INADIMPLENTE (sem mexer na data). ` : "") +
         "Confira na aba Atualizar, desmarque quem não quiser e clique em Aplicar.");
     irPara("atualizar");
   }
@@ -141,10 +182,15 @@
   async function aplicarMarcados() {
     const marcados = S.plano.filter((it) => it._marcado && !it._feito);
     if (!marcados.length) { status("Nenhum marcado."); return; }
-    if (!confirm(`Alterar ${marcados.length} tarefa(s) no ClickUp?\n\nStatus do Pagamento = PAGO e vencimento +1 mês.`)) return;
+    const mp = marcados.filter((m) => m.valor_pagamento === "PAGO").length, mi = marcados.length - mp;
+    if (!confirm(`Alterar ${marcados.length} tarefa(s) no ClickUp?\n\n` +
+                 (mp ? `• ${mp}: Status do Pagamento = PAGO e vencimento +1 mês\n` : "") +
+                 (mi ? `• ${mi}: Status do Pagamento = INADIMPLENTE (data não muda)\n` : ""))) return;
     await trabalhar("Atualizando ClickUp...", async (driver) => {
       let n = 0;
-      await M.aplicar(driver, Arm, S.estado, marcados, {
+      const alvoEstado = S.planoEstado || S.estado;
+      const armAlvo = S.planoEstado ? { ...Arm, salvarEstado: async () => {} } : Arm;
+      await M.aplicar(driver, armAlvo, alvoEstado, marcados, {
         cancelado: () => S.cancelar,
         aoTerminarItem: (it, problemas) => {
           n++;
@@ -215,8 +261,9 @@
   }
 
   function ajuda() {
-    diz("Posso:\n• 🔎 Conferir quem venceu no ClickUp e se pagou no Asaas\n• ✉️ Gerar as mensagens de cobrança dos inadimplentes\n" +
-        "• ✅ Marcar os pagos como PAGO e empurrar o vencimento no ClickUp\n• 👤 Fazer a mensagem de um cliente específico\n\n" +
+    diz("Posso:\n• ⏰ Etapa 1: marcar como INADIMPLENTE quem passou do vencimento (só pela data)\n" +
+        "• 🔎 Etapa 2: conferir no Asaas quem pagou e preparar as atualizações (PAGO + nova data; INADIMPLENTE para quem não pagou)\n" +
+        "• ✉️ Gerar as mensagens de cobrança dos inadimplentes\n• 👤 Fazer a mensagem de um cliente específico\n\n" +
         "Pode pedir do seu jeito, ex.: “quem tá devendo?”, “gera as mensagens”, “mensagem pro Marcos, venceu 20/11/2026, sem juros”.");
   }
 
@@ -227,7 +274,8 @@
         S.ia = await LanguageModel.create({
           initialPrompts: [{ role: "system", content:
             'Converta pedidos em português para JSON {"acao","cliente","data_original","sem_juros"}. ' +
-            "acao: conferir | mensagens | atualizar | mensagem_cliente | ajuda | parar. " +
+            "acao: status_vencidos (marcar como inadimplente quem venceu, só pela data) | conferir (checar pagamentos no Asaas) | " +
+            "mensagens | atualizar | mensagem_cliente | ajuda | parar. " +
             "data_original no formato dd/mm/aaaa ou null. Responda só o JSON." }],
         });
       }
@@ -247,6 +295,7 @@
 
   async function executar(cmd, textoOriginal) {
     switch (cmd.acao) {
+      case "status_vencidos": return cmdStatusVencidos();
       case "conferir": return cmdConferir();
       case "mensagens": return cmdMensagens();
       case "atualizar": return cmdAtualizar();
@@ -286,7 +335,8 @@
     ].filter((x) => S.filtro === "todos" || x.tipo === S.filtro);
     for (const r of itens) {
       const det = r.tipo === "porcentagem" ? "Porcentagem = SIM (não conferido no Asaas)"
-        : r.tipo === "nao_encontrado" ? M.MOTIVOS[r.busca] + ((r.detalhe || []).length ? "\n" + r.detalhe.join("\n") : "")
+        : r.tipo === "nao_encontrado" ? (r.alerta ? "⚠️ " + r.alerta : M.MOTIVOS[r.busca] +
+            (r.proxima ? `\nMais próxima: ${R.dataBr(r.proxima.vencimento)} · ${r.proxima.valor} · ${r.proxima.situacao || "?"}` : ""))
         : r.cobrancas.map((c) => `${c.situacao} · ${c.valor} · ${c.cliente}`).join("\n") + (r.confirmar_nome ? "\n⚠️ Confirmar: achado por nome aproximado" : "");
       const c = el("div", { className: "cartao c-" + r.tipo },
         el("div", { className: "nome", textContent: r.nome }),
@@ -320,13 +370,18 @@
     const lista = $("#listaAtualizar");
     lista.replaceChildren();
     for (const it of S.plano) {
-      if (it._marcado === undefined) it._marcado = true;
+      if (it._marcado === undefined) it._marcado = it.marcado_padrao !== false;
       const cb = el("input", { type: "checkbox", checked: it._marcado, disabled: !!it._feito });
       cb.onchange = () => { it._marcado = cb.checked; };
       const res = it._resultado ? el("div", { className: it._feito ? "res-ok" : "res-erro", textContent: it._resultado }) : "";
-      lista.append(el("div", { className: "cartao item-up c-" + (it.motivo === "pago" ? "pago" : "porcentagem") }, cb,
+      const desc = it.valor_pagamento === "INADIMPLENTE"
+        ? `${{ venceu: "venceu", venceu_porcentagem: "venceu · Porcentagem = SIM", inadimplente: "não pagou no Asaas" }[it.motivo] || it.motivo}` +
+          ` · marcar INADIMPLENTE (hoje: ${it.antes || "sem valor"}) · vencimento ${R.dataBr(it.vencimento)} mantido`
+        : `${it.motivo === "pago" ? "pagou no Asaas" : "porcentagem"} · PAGO · ${R.dataBr(it.vencimento)} → ${R.dataBr(it.nova_data)}`;
+      const cor = it.valor_pagamento === "INADIMPLENTE" ? "inadimplente" : it.motivo === "pago" ? "pago" : "porcentagem";
+      lista.append(el("div", { className: "cartao item-up c-" + cor }, cb,
         el("div", {}, el("div", { className: "nome", textContent: it.nome }),
-          el("div", { className: "det", textContent: `${it.motivo} · ${R.dataBr(it.vencimento)} → ${R.dataBr(it.nova_data)}` }), res)));
+          el("div", { className: "det", textContent: desc }), res)));
     }
     $("#aplicar").hidden = !S.plano.length;
   }
