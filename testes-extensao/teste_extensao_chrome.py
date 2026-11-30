@@ -180,6 +180,8 @@ with sync_playwright() as pw:
     m = painel.evaluate("window.__painel.S.mensagens[0].texto")
     checar("20/11/2026" in m and SF.br(SF.D(12)) in m and "/i/c1fatura" in m, "mensagem sem juros com data original e nova")
 
+    abas_trabalho = [p.url for p in ctx.pages if p.url.startswith(BASE)]
+    checar(len(abas_trabalho) == 1, f"usou uma única aba de trabalho em todas as ações (abas: {len(abas_trabalho)})")
     painel.screenshot(path=str(RAIZ / "testes-extensao" / "painel_teste.png"))
     reais = [e for e in erros if "Failed to load resource" not in e]
     checar(not reais, "sem erros no console do painel" + (": " + " | ".join(reais[:3]) if reais else ""))

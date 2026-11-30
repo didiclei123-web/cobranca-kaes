@@ -68,9 +68,25 @@
     });
   }
 
+  // uma única aba de trabalho, reaproveitada em todas as ações (guardada para sobreviver ao painel fechar)
+  async function abaDeTrabalho() {
+    if (S.abaTrabalho == null) {
+      try { S.abaTrabalho = (await chrome.storage.session.get("abaTrabalho")).abaTrabalho ?? null; } catch (e) { S.abaTrabalho = null; }
+    }
+    if (S.abaTrabalho != null) {
+      try { await chrome.tabs.get(S.abaTrabalho); } catch (e) { S.abaTrabalho = null; }
+    }
+    return S.abaTrabalho;
+  }
+
+  async function guardarAba(id) {
+    S.abaTrabalho = id;
+    try { await chrome.storage.session.set({ abaTrabalho: id }); } catch (e) { /* sem sessão */ }
+  }
+
   async function novoDriver() {
     return new self.DriverEdge(await Arm.config(), {
-      avisar: registro, pedirLogin, cancelado: () => S.cancelar,
+      avisar: registro, pedirLogin, cancelado: () => S.cancelar, abaExistente: await abaDeTrabalho(),
     });
   }
 
@@ -91,6 +107,7 @@
       if (e instanceof M.Cancelado) diz("Parei. Nada além do que já estava feito foi alterado.");
       else { diz("Deu um erro: " + e.message + "\n\nSe o ClickUp ou o Asaas mudaram de visual, me avise para ajustar."); console.error(e); }
     } finally {
+      if (driver.tabId != null) await guardarAba(driver.tabId);
       ocupar(false);
     }
   }
@@ -256,7 +273,6 @@
       const caixa = el("div", {}, `Situação no Asaas: ${situacao}. Aqui está a mensagem:\n\n`, el("div", { className: "msg", textContent: texto }));
       caixa.append(el("div", { className: "acoes" }, botaoCopiar(texto)));
       bolha("ela", caixa);
-      await driver.fechar();
     });
   }
 

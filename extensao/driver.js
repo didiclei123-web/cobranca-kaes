@@ -230,12 +230,12 @@
 
   // ------------------------------------------------------------ o driver
   class DriverEdge {
-    constructor(cfg, { avisar = () => {}, pedirLogin = async () => {}, cancelado = () => false } = {}) {
+    constructor(cfg, { avisar = () => {}, pedirLogin = async () => {}, cancelado = () => false, abaExistente = null } = {}) {
       this.cfg = cfg;
       this.avisar = avisar;
       this.pedirLogin = pedirLogin;
       this.cancelado = cancelado;
-      this.tabId = null;
+      this.tabId = abaExistente;          // reaproveita a aba de trabalho de antes, se ainda existir
       this.base = (cfg.asaas_base || "https://www.asaas.com").replace(/\/$/, "");
     }
 
