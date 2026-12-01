@@ -138,6 +138,7 @@ with sync_playwright() as pw:
     novo = "\n".join(painel.locator("#chat .bolha").all_inner_texts()[n:])
     plano_g = painel.evaluate("window.__painel.S.plano.map(p => [p.nome, p._marcado])")
     checar("cobrança(s) vencida(s)" in novo and "contrato(s)" in novo, "atualização geral: confere cobranças e contratos")
+    checar("já estavam como INADIMPLENTE/CRÍTICO: " in novo and "Sortudo da Rifa" in novo, "atualização geral: diz os NOMES de quem já estava marcado")
     checar([p[0].split(" ")[0] for p in plano_g] == ["Campeões"] and plano_g[0][1] is False,
            f"atualização geral: só sobrou a porcentagem, desmarcada ({plano_g})")
 
@@ -229,6 +230,27 @@ with sync_playwright() as pw:
     checar("clientes parecidos" in novo and "Qual deles" in novo, "procurar: com vários parecidos, pergunta qual")
     novo = pedir("procura o Beltrano Inexistente", None)
     checar("Não achei" in novo and "Procurar direto no Asaas" in novo, "procurar: quando não acha, avisa e oferece o Asaas")
+
+    # ================= conferência de ontem -> Gerar mensagens confere de novo antes (caso do Francisco)
+    painel.evaluate("""async () => { const S = window.__painel.S; S.estado.data = '2000-01-01'; S.mensagens = [];
+                                     await window.__painel.Arm.salvarEstado(S.estado); }""")
+    painel.click("#abas button[data-aba=conversa]")
+    n = painel.locator("#chat .bolha").count()
+    painel.click("#atalhos button[data-cmd=mensagens]")
+    painel.wait_for_function("() => window.__painel.S.ocupado === true", timeout=10000)
+    painel.wait_for_function("() => window.__painel.S.ocupado === false && window.__painel.S.mensagens.length > 0", timeout=400000)
+    novo = "\n".join(painel.locator("#chat .bolha").all_inner_texts()[n:])
+    checar("Vou conferir de novo antes de gerar as mensagens" in novo, "conferência antiga: avisa e confere de novo antes")
+    checar(painel.evaluate("window.__painel.S.estado.data") == painel.evaluate("Regras.hoje()"), "conferência antiga: virou conferência de hoje")
+    checar("Inadimplentes: Sortudo da Rifa" in novo, "conferência: lista os nomes dos inadimplentes")
+    checar(any(m.startswith("Olá, Marcos!") for m in painel.evaluate("window.__painel.S.mensagens.map(m => m.texto)")),
+           "conferência antiga: mensagens geradas com os dados de hoje")
+    # botão de mensagem em cada inadimplente nos Resultados
+    painel.evaluate("window.__painel.S.mensagens = []")
+    painel.click("#abas button[data-aba=resultados]")
+    painel.locator("#listaResultados .cartao", has_text="Sortudo").get_by_text("✉️ Mensagem").click()
+    painel.wait_for_function("() => window.__painel.S.mensagens.length === 1")
+    checar(painel.evaluate("window.__painel.S.mensagens[0].texto").startswith("Olá, Marcos!"), "resultados: botão ✉️ Mensagem do cliente")
 
     abas_trabalho = [p.url for p in ctx.pages if p.url.startswith(BASE)]
     checar(len(abas_trabalho) == 1, f"usou uma única aba de trabalho em todas as ações (abas: {len(abas_trabalho)})")

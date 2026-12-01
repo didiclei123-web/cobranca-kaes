@@ -113,16 +113,21 @@
   }
 
   // ------------------------------------------------------------ comandos
-  async function cmdConferir() {
+  async function cmdConferir(silencioso = false) {
     await trabalhar("Conferindo...", async (driver) => {
       diz("Combinado! Vou abrir o ClickUp, ver quem venceu e conferir cada um no Asaas. Pode acompanhar na aba que vou abrir.");
       const estado = await M.conferir(driver, Arm, { avisar: registro, progresso, cancelado: () => S.cancelar });
       S.estado = estado;
       renderResultados();
       const cont = contagem(estado);
+      const nomesDe = (cl) => estado.resultados.filter((x) => x.classificacao === cl).map((x) => nomeCurto(x.nome));
+      const inad = nomesDe("inadimplente");
       diz(`Pronto! ${cont.inadimplente || 0} inadimplente(s), ${cont.pago || 0} pago(s), ` +
-          `${cont.nao_encontrado || 0} não encontrado(s) no Asaas e ${cont.porcentagem || 0} de porcentagem.\n` +
-          `Veja tudo na aba Resultados. Quer que eu gere as mensagens de cobrança?`);
+          `${cont.nao_encontrado || 0} não encontrado(s) no Asaas e ${cont.porcentagem || 0} de porcentagem.` +
+          (inad.length ? `\n🔴 Inadimplentes: ${inad.join(", ")}` : "") +
+          (nomesDe("pago").length ? `\n🟢 Pagaram: ${nomesDe("pago").join(", ")}` : "") +
+          (silencioso ? "" : `\nVeja tudo na aba Resultados. Quer que eu gere as mensagens de cobrança?`));
+      if (silencioso) return;
       for (const r of estado.resultados.filter((x) => x.alerta)) {
         bolha("ela", `⚠️ ${r.nome}\n${r.alerta}`);
       }
@@ -143,6 +148,9 @@
       bolha("ela", acoes);
     });
   }
+
+  /** "Francisco Lucas de Aquino - Suave Premiações" -> "Francisco Lucas de Aquino" (nome curto para listas) */
+  const nomeCurto = (n) => String(n).replace(/\[[^\]]*\]\s*/g, "").split(/\s+-\s+/)[0].trim().slice(0, 40);
 
   const TITULOS = { geral: "Atualização Geral", cobrancas: "Checar cobranças vencidas", contratos: "Checar contratos vencidos" };
 
@@ -165,12 +173,12 @@
       if (tipo !== "contratos") {
         partes.push(`${normais} cobrança(s) vencida(s) para marcar como INADIMPLENTE` +
           (porc ? ` e ${porc} de porcentagem (deixei desmarcado, porque normalmente não é atraso)` : "") +
-          (r.jaInadimplentes.length ? ` — ${r.jaInadimplentes.length} já estavam como INADIMPLENTE/CRÍTICO` : ""));
+          (r.jaInadimplentes.length ? `\n   ✓ já estavam como INADIMPLENTE/CRÍTICO: ${r.jaInadimplentes.map((t) => nomeCurto(t.nome)).join(", ")}` : ""));
       }
       if (tipo !== "cobrancas") {
         partes.push(r.conferiuRenovacao
           ? `${renov} contrato(s) com a Data de Renovação vencida para marcar como RENOVAR` +
-            (r.jaRenovar.length ? ` — ${r.jaRenovar.length} já estavam como RENOVAR/FINALIZADO` : "")
+            (r.jaRenovar.length ? `\n   ✓ já estavam como RENOVAR/FINALIZADO: ${r.jaRenovar.map((t) => nomeCurto(t.nome)).join(", ")}` : "")
           : "Não consegui conferir os contratos (não achei as colunas de renovação).");
       }
       if (!r.plano.length) {
@@ -183,14 +191,19 @@
     });
   }
 
-  function estadoOk() {
-    if (!S.estado) { diz("Primeiro preciso conferir os vencidos. Clique em 🔎 Conferir vencidos."); return false; }
-    if (S.estado.data !== R.hoje()) diz(`Atenção: a última conferência é de ${R.dataBr(S.estado.data)}. Vou usar ela mesmo assim.`);
-    return true;
+  /** Garante uma conferência no Asaas feita hoje (se a última for de outro dia, confere de novo antes). */
+  async function conferenciaDeHoje(motivo) {
+    if (S.estado && S.estado.data === R.hoje()) return true;
+    diz(S.estado
+      ? `A última conferência é de ${R.dataBr(S.estado.data)} — pode ter gente que venceu depois. Vou conferir de novo antes de ${motivo}.`
+      : `Antes de ${motivo}, preciso conferir no Asaas quem está devendo. Já vou fazer isso.`);
+    await cmdConferir(true);
+    return !!(S.estado && S.estado.data === R.hoje());
   }
 
   async function cmdMensagens() {
-    if (!estadoOk()) return;
+    if (S.ocupado) { diz("Ainda estou terminando o pedido anterior."); return; }
+    if (!(await conferenciaDeHoje("gerar as mensagens"))) return;
     S.mensagens = await M.mensagensInadimplentes(S.estado, Arm);
     renderMensagens();
     if (!S.mensagens.length) { diz("Nenhum inadimplente na última conferência. 🎉"); return; }
@@ -198,8 +211,9 @@
     irPara("mensagens");
   }
 
-  function cmdAtualizar() {
-    if (!estadoOk()) return;
+  async function cmdAtualizar() {
+    if (S.ocupado) { diz("Ainda estou terminando o pedido anterior."); return; }
+    if (!(await conferenciaDeHoje("preparar as atualizações"))) return;
     S.plano = M.planoAtualizacao(S.estado);
     S.planoEstado = null;
     renderAtualizar();
@@ -455,6 +469,17 @@
       ls.append(link(r.url, "Abrir no ClickUp"));
       for (const cb of r.cobrancas || []) if (cb.link) ls.append(link(cb.link, "Abrir fatura"));
       c.append(ls);
+      if (r.tipo === "inadimplente") {
+        const bt = el("button", { className: "secundario", textContent: "✉️ Mensagem", style: "margin-top:6px" });
+        bt.onclick = async () => {
+          const msgs = await M.mensagensDoResultado(r, Arm);
+          if (!msgs.length) { diz(`Não achei a cobrança vencida de ${r.nome} para montar a mensagem.`); return; }
+          S.mensagens = [...msgs, ...S.mensagens.filter((m) => m.nome !== r.nome)];
+          renderMensagens();
+          irPara("mensagens");
+        };
+        c.append(bt);
+      }
       lista.append(c);
     }
   }

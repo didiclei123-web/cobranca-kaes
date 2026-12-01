@@ -240,17 +240,19 @@
   }
 
   // ---------------------------------------------------------------- 2. Mensagens
-  async function mensagensInadimplentes(estado, arm) {
+  /** Mensagens de cobrança de um resultado (uma por cobrança vencida). */
+  async function mensagensDoResultado(r, arm) {
     const cfg = await arm.config();
+    return (r.cobrancas || []).filter((c) => R.classificarSituacao(c.situacao) === "inadimplente").map((c) => ({
+      nome: r.nome,
+      texto: R.montarMensagem(cfg.modelo_mensagem, R.primeiroNome(r.nome), R.dataBr(r.vencimento), c.link || "(link não encontrado)"),
+    }));
+  }
+
+  async function mensagensInadimplentes(estado, arm) {
     const saida = [];
     for (const r of estado.resultados) {
-      if (r.classificacao !== "inadimplente") continue;
-      for (const c of r.cobrancas) {
-        if (R.classificarSituacao(c.situacao) === "inadimplente") {
-          saida.push({ nome: r.nome, texto: R.montarMensagem(cfg.modelo_mensagem, R.primeiroNome(r.nome),
-            R.dataBr(r.vencimento), c.link || "(link não encontrado)") });
-        }
-      }
+      if (r.classificacao === "inadimplente") saida.push(...(await mensagensDoResultado(r, arm)));
     }
     return saida;
   }
@@ -366,7 +368,7 @@
   }
 
   const Motor = {
-    conferir, lerClickup, prepararStatusVencidos, relatorioTexto, mensagensInadimplentes, planoAtualizacao, aplicar,
+    conferir, lerClickup, prepararStatusVencidos, relatorioTexto, mensagensInadimplentes, mensagensDoResultado, planoAtualizacao, aplicar,
     buscarCobrancasCliente, mensagemDaCobranca, procurarNoClickup, cobrancasDoCliente, localizarNoAsaas, cobrancaMaisProxima, MOTIVOS, DICAS_ICONE, Cancelado,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Motor;
