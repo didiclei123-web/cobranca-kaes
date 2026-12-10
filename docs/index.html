@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cobranças">
+<meta name="theme-color" content="#0f3d2e">
+<title>Cobranças KAES</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e6ede8);--mut:light-dark(#5b6b62,#97a89e);--line:light-dark(#dfe6e1,#26332c);--verde:#0f3d2e;--acc:light-dark(#0f7a52,#3fcf8e);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#a86a00,#ffc04d);--azul:light-dark(#2559c9,#7aa5ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--verde);color:#fff;padding:14px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;flex:1}
+header small{opacity:.8;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+header button{background:#fff;color:var(--verde);border:0;font-weight:600}
+header button.sec{background:transparent;color:#fff;border:1px solid #ffffff66;font-weight:400}
+button:disabled{opacity:.55}
+input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+a{color:var(--azul)}
+.login{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border-radius:16px;border:1px solid var(--line)}
+.login h2{margin:0 0 4px}.login p{color:var(--mut);margin:0 0 16px;font-size:14px}
+.login input{margin-bottom:10px}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
+.msg.erro{background:light-dark(#fde8e7,#3a1715);color:var(--red)}
+.msg.ok{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 18px}
+.resumo div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.resumo b{display:block;font-size:26px;line-height:1.1}
+.resumo span{font-size:13px;color:var(--mut)}
+.abas{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.abas button{flex:none;border-radius:999px;padding:8px 14px}
+.abas button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h3{font-size:16px;margin:20px 0 8px;color:var(--mut);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.card.inadimplente{border-left-color:var(--red)}.card.pago,.card.porcentagem{border-left-color:var(--acc)}
+.card.aguardando,.card.nao_encontrado,.card.sem_cliente{border-left-color:var(--ama)}
+.card h4{margin:0 0 4px;font-size:16px}
+.card .info{font-size:14px;color:var(--mut)}
+.card .info b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px;white-space:nowrap}
+.t-red{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.t-verde{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}
+.t-ama{background:light-dark(#fff3dc,#3a2a0a);color:var(--ama)}.t-cinza{background:var(--bg);color:var(--mut)}
+.alerta{font-size:14px;margin-top:6px;color:var(--ama)}
+.sug{font-size:14px;margin-top:6px}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acoes button{min-height:38px;padding:6px 12px;font-size:14px}
+.busca{margin-top:8px;padding:10px;border-radius:10px;background:var(--bg)}
+.busca .res button{display:block;width:100%;text-align:left;margin-top:6px}
+pre.texto{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px;border-radius:10px;margin:8px 0 0}
+.vazio{color:var(--mut);font-size:14px;padding:8px 0}
+.carregando{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes g{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="telaLogin" class="login" hidden>
+  <h2>Cobranças KAES</h2>
+  <p>Entre com seu e-mail e senha. Só e-mails autorizados veem os dados.</p>
+  <form id="formLogin">
+    <input id="email" type="email" autocomplete="username" placeholder="E-mail" required>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="Senha (mínimo 8 caracteres)" minlength="8" required>
+    <div class="linha"><button class="pri" type="submit">Entrar</button><button type="button" id="btnCriar">Criar minha conta</button></div>
+  </form>
+  <div id="msgLogin"></div>
+</section>
+
+<div id="telaApp" hidden>
+  <header>
+    <h1>Cobranças KAES<br><small id="quando">Ainda não checado</small></h1>
+    <button id="btnChecar">Checar agora</button>
+    <button class="sec" id="btnSair">Sair</button>
+  </header>
+  <main>
+    <div id="aviso"></div>
+    <div class="resumo" id="resumo"></div>
+    <nav class="abas" id="abas">
+      <button data-aba="vencidos" class="on">Vencidos</button>
+      <button data-aba="mensagens">Mensagens</button>
+      <button data-aba="hoje">Vencem hoje</button>
+      <button data-aba="contratos">Contratos</button>
+      <button data-aba="outros">Sem data</button>
+    </nav>
+    <section id="conteudo"><p class="vazio">Toque em <b>Checar agora</b> para ler o ClickUp e o Asaas.</p></section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+{
+const URL_SB = "https://rdpqycwsrfpaisephokr.supabase.co";
+const CHAVE_PUBLICA = "sb_publishable_sn74lqulHYDOPIkO8IkZzg_R3cpcamo";
+const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const br = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
+const real = (v) => v == null ? "" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+let R = null, aba = "vencidos";
+try { R = JSON.parse(localStorage.getItem("ultimaChecagem") || "null"); } catch (e) {}
+
+// ---------------------------------------------------------------- login
+async function iniciar() {
+  const { data } = await sb.auth.getSession();
+  mostrar(!!data.session);
+}
+function mostrar(logado) {
+  $("telaLogin").hidden = logado; $("telaApp").hidden = !logado;
+  if (logado && R) desenhar();
+}
+function aviso(alvo, texto, tipo = "erro") { $(alvo).innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ""; }
+
+$("formLogin").addEventListener("submit", async (e) => {
+  e.preventDefault(); aviso("msgLogin", "");
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  if (error) return aviso("msgLogin", /confirm/i.test(error.message) ? "Confirme seu e-mail primeiro (abra o link que chegou na sua caixa de entrada)." : "E-mail ou senha incorretos.");
+  mostrar(true);
+});
+$("btnCriar").addEventListener("click", async () => {
+  aviso("msgLogin", "");
+  const email = $("email").value.trim(), password = $("senha").value;
+  if (!email || password.length < 8) return aviso("msgLogin", "Preencha o e-mail e uma senha com pelo menos 8 caracteres.");
+  const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
+  if (error) return aviso("msgLogin", error.message);
+  aviso("msgLogin", "Conta criada! Abra o e-mail de confirmação que enviamos e depois volte aqui para entrar.", "ok");
+});
+$("btnSair").addEventListener("click", async () => { await sb.auth.signOut(); mostrar(false); });
+
+// ---------------------------------------------------------------- função
+async function chamar(corpo) {
+  const { data, error } = await sb.functions.invoke("cobrancas", { body: corpo });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); if (j.erro) msg = j.erro; } catch (e) {}
+    if (error.context && error.context.status === 401) { await sb.auth.signOut(); mostrar(false); }
+    throw new Error(msg);
+  }
+  if (data && data.erro) throw new Error(data.erro);
+  return data;
+}
+
+$("btnChecar").addEventListener("click", checar);
+async function checar() {
+  const b = $("btnChecar"); b.disabled = true; b.innerHTML = '<span class="carregando"></span>Checando…';
+  aviso("aviso", "");
+  try {
+    R = await chamar({ acao: "checar" });
+    R.feito_em = new Date().toISOString();
+    try { localStorage.setItem("ultimaChecagem", JSON.stringify(R)); } catch (e) {}
+    desenhar();
+  } catch (e) { aviso("aviso", e.message); }
+  b.disabled = false; b.textContent = "Checar agora";
+}
+
+// ---------------------------------------------------------------- tela
+const ROTULO = {
+  inadimplente: ["Inadimplente", "t-red"], pago: ["Pago no Asaas", "t-verde"], porcentagem: ["Porcentagem", "t-verde"],
+  aguardando: ["Aguardando", "t-ama"], nao_encontrado: ["Sem cobrança", "t-ama"], sem_cliente: ["Cliente não ligado", "t-ama"],
+};
+function desenhar() {
+  if (!R) return;
+  const d = new Date(R.feito_em);
+  $("quando").textContent = `Checado ${d.toLocaleDateString("pt-BR")} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` + (R.segundos ? ` · ${R.segundos}s` : "");
+  const n = (c) => R.vencidos.filter((v) => v.categoria === c).length;
+  const conferir = n("aguardando") + n("nao_encontrado") + n("sem_cliente");
+  $("resumo").innerHTML = [
+    [n("inadimplente"), "inadimplentes"], [conferir, "para conferir"], [n("pago"), "pagos (atualizar data)"],
+    [n("porcentagem"), "porcentagem"], [R.hoje_vencem.length, "vencem hoje"], [R.contratos.length, "contratos p/ renovar"],
+  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+  document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("on", x.dataset.aba === aba));
+  const c = $("conteudo");
+  if (aba === "vencidos") c.innerHTML = R.vencidos.length ? R.vencidos.map(cartao).join("") : '<p class="vazio">Nenhuma cobrança vencida. 🎉</p>';
+  if (aba === "mensagens") c.innerHTML = R.mensagens.length ? R.mensagens.map((m) => `<div class="card inadimplente"><h4>${esc(m.cliente)}</h4><pre class="texto">${esc(m.texto)}</pre><div class="acoes"><button data-copiar="${esc(m.id)}">Copiar mensagem</button></div></div>`).join("") : '<p class="vazio">Nenhuma mensagem: não há inadimplentes.</p>';
+  if (aba === "hoje") c.innerHTML = R.hoje_vencem.length ? R.hoje_vencem.map((t) => simples(t, t.porcentagem ? "Porcentagem: não precisa do Asaas" : (t.asaas?.cobranca ? `Asaas: ${situacaoTexto(t.asaas.cobranca)} · ${real(t.asaas.cobranca.valor)}` : "Asaas: sem cobrança encontrada"))).join("") : '<p class="vazio">Ninguém vence hoje.</p>';
+  if (aba === "contratos") c.innerHTML = R.contratos.length ? R.contratos.map((t) => simples(t, `Data de Renovação ${br(t.renovacao)} já passou · Status do Contrato: <b>${esc(t.contrato || "vazio")}</b> → sugestão: <b>RENOVAR</b>`)).join("") : '<p class="vazio">Nenhum contrato com renovação vencida.</p>';
+  if (aba === "outros") c.innerHTML = R.sem_data.length ? R.sem_data.map((t) => simples(t, "Sem data de vencimento no ClickUp")).join("") : '<p class="vazio">Todos têm data de vencimento.</p>';
+}
+function situacaoTexto(c) { return { paga: "paga" + (c.pago_em ? " em " + br(c.pago_em) : ""), vencida: "vencida", aguardando: "aguardando pagamento", outra: c.status }[c.situacao] || c.status; }
+function simples(t, txt) { return `<div class="card"><h4><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.nome)}</a></h4><div class="info">Vencimento ${br(t.vencimento)} · ${esc(t.status)}</div><div class="sug">${txt}</div></div>`; }
+function cartao(v) {
+  const [rot, cls] = ROTULO[v.categoria] || [v.categoria, "t-cinza"];
+  const a = v.asaas, c = a && a.cobranca;
+  let h = `<div class="card ${v.categoria}" id="c-${esc(v.id)}"><h4><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nome)}</a></h4>`;
+  h += `<div><span class="tag ${cls}">${rot}</span><span class="tag t-cinza">venceu ${br(v.vencimento)} · há ${v.dias} dia${v.dias === 1 ? "" : "s"}</span><span class="tag t-cinza">ClickUp: ${esc(v.pagamento || "vazio")}</span></div>`;
+  if (a && a.cliente) h += `<div class="info" style="margin-top:6px">Asaas: <b>${esc(a.cliente.nome)}</b>${a.casamento && a.casamento.status === "auto" ? " (ligado automaticamente)" : ""}</div>`;
+  if (c) h += `<div class="info">Cobrança de ${br(c.vencimento)} · <b>${real(c.valor)}</b> · ${situacaoTexto(c)} · <a href="${esc(c.link)}" target="_blank" rel="noopener">ver fatura</a></div>`;
+  if (a && a.outras_vencidas && a.outras_vencidas.length) h += `<div class="alerta">Outras cobranças vencidas: ${a.outras_vencidas.map((o) => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${br(o.vencimento)} (${real(o.valor)})</a>`).join(", ")}</div>`;
+  if (v.alerta) h += `<div class="alerta">⚠️ ${esc(v.alerta)}</div>`;
+  if (v.sugestao) h += `<div class="sug">Sugestão para o ClickUp: <b>${esc(v.sugestao.campo)} → ${esc(v.sugestao.valor)}</b>${v.sugestao.nova_data ? ` e vencimento para <b>${br(v.sugestao.nova_data)}</b>` : ""}</div>`;
+  h += `<div class="acoes">`;
+  if (v.categoria === "inadimplente") h += `<button data-copiar="${esc(v.id)}">Copiar mensagem</button>`;
+  if (v.categoria !== "porcentagem") h += `<button data-trocar="${esc(v.id)}">${a && a.cliente ? "Trocar cliente do Asaas" : "Escolher cliente do Asaas"}</button>`;
+  h += `</div><div class="busca" id="b-${esc(v.id)}" hidden></div></div>`;
+  return h;
+}
+
+// ---------------------------------------------------------------- cliques
+$("abas").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { aba = b.dataset.aba; desenhar(); } });
+$("conteudo").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.copiar) {
+    const m = R.mensagens.find((x) => x.id === b.dataset.copiar);
+    if (!m) return;
+    try { await navigator.clipboard.writeText(m.texto); } catch (err) {
+      const t = document.createElement("textarea"); t.value = m.texto; document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    b.textContent = "Copiada ✓"; setTimeout(() => (b.textContent = "Copiar mensagem"), 1800);
+  }
+  if (b.dataset.trocar) abrirBusca(b.dataset.trocar);
+  if (b.dataset.escolher) {
+    const [tid, cid] = b.dataset.escolher.split("|"); const v = R.vencidos.find((x) => x.id === tid);
+    b.disabled = true;
+    try {
+      await chamar({ acao: "vincular", task_id: tid, customer_id: cid, nome_asaas: b.dataset.nome, nome_tarefa: v ? v.nome : "" });
+      aviso("aviso", "Cliente ligado. Checando de novo…", "ok"); checar();
+    } catch (err) { aviso("aviso", err.message); b.disabled = false; }
+  }
+  if (b.dataset.procurar) procurar(b.dataset.procurar);
+});
+function abrirBusca(id) {
+  const box = $("b-" + id); box.hidden = !box.hidden; if (box.hidden) return;
+  const v = R.vencidos.find((x) => x.id === id);
+  const sug = (v.asaas && v.asaas.casamento && v.asaas.casamento.candidatos) || [];
+  box.innerHTML = `<div class="linha"><input id="q-${esc(id)}" placeholder="Nome do cliente no Asaas" style="flex:1"><button data-procurar="${esc(id)}">Procurar</button></div><div class="res" id="r-${esc(id)}">${sug.length ? '<div class="info" style="margin-top:8px">Parecidos:</div>' + botoes(id, sug) : ""}</div>`;
+  $("q-" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") procurar(id); });
+}
+function botoes(id, lista) { return lista.map((c) => `<button data-escolher="${esc(id)}|${esc(c.id)}" data-nome="${esc(c.nome)}">É este: <b>${esc(c.nome)}</b>${c.email ? ` <span class="info">${esc(c.email)}</span>` : ""}</button>`).join(""); }
+async function procurar(id) {
+  const q = $("q-" + id).value, r = $("r-" + id);
+  r.innerHTML = '<div class="info" style="margin-top:8px"><span class="carregando"></span>Procurando…</div>';
+  try { const d = await chamar({ acao: "buscar_clientes", q }); r.innerHTML = d.clientes.length ? botoes(id, d.clientes) : '<div class="info" style="margin-top:8px">Nenhum cliente com esse nome no Asaas.</div>'; }
+  catch (err) { r.innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
+}
+
+sb.auth.onAuthStateChange((_e, s) => mostrar(!!s));
+iniciar();
+}
+</script>
+</body>
+</html>
