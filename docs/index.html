@@ -5,46 +5,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cobranças">
-<meta name="theme-color" content="#0f3d2e">
-<title>Cobranças KAES</title>
+<meta name="theme-color" content="#0b2545">
+<title>KAES Cobranças</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e6ede8);--mut:light-dark(#5b6b62,#97a89e);--line:light-dark(#dde5df,#26332c);--verde:#0f3d2e;--acc:light-dark(#0f7a52,#3fcf8e);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#9a6200,#ffc04d);--azul:light-dark(#2559c9,#7aa5ff);--suave:light-dark(#eef2ef,#111a16)}
+/* VOZ: ferramenta do dia a dia da equipe, acolhedora e direta
+   IDEIA: a mesa de cobrança da KAES: capa com a saúde da carteira, atalhos em cartões, conversa logo abaixo
+   FIGURA: anel dourado com o percentual de clientes em dia
+   CORES: azul-marinho KAES em faixa, dourado para ação e destaque, branco; vermelho e verde só para devendo/pago
+   TIPO: Red Hat Display + Red Hat Text */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#0a1322);--card:light-dark(#fff,#111d33);--ink:light-dark(#0e1a2f,#e8edf6);--mut:light-dark(#5a6680,#9aa7bf);--line:light-dark(#dfe5ef,#24334f);--marinho:light-dark(#0b2545,#081a33);--acc:light-dark(#c9a227,#e0b84a);--ouro:#d4af37;--ok:light-dark(#1d7a4f,#4fd18f);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#9a6200,#ffc04d);--azul:light-dark(#0868c9,#6fb0ff);--suave:light-dark(#eef2f9,#0e192c)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,h4,.disp{font-family:"Red Hat Display","Red Hat Text",sans-serif;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-header{background:var(--verde);color:#fff;padding:10px max(3vw,12px) 0;position:sticky;top:0;z-index:5}
-.topo{display:flex;align-items:center;gap:10px}
-.topo h1{font-size:18px;margin:0;flex:1;line-height:1.2}.topo small{display:block;opacity:.8;font-size:12px;font-weight:400}
-nav.abas{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
-nav.abas button{flex:none;background:transparent;color:#ffffffcc;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;min-height:42px}
-nav.abas button.on{color:#fff;border-bottom-color:#fff;font-weight:600}
-nav.abas .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#ffffff33;font-size:12px;margin-left:4px}
-main{max-width:1060px;margin:0 auto;padding:14px max(3vw,12px) 60px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(3vw,14px)}
+.top{background:linear-gradient(90deg,#0872d8,#3f7fa8 45%,#b39616) top/100% 3px no-repeat,var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;background:none;border:0;padding:0;min-height:0;cursor:pointer;color:var(--ink);text-align:left}
+.brand img.ks{height:32px;width:auto;flex:none;display:block}
+.brand b{display:block;font:800 19px/1.1 "Red Hat Display",sans-serif}.brand small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.nav{display:flex;gap:2px}
+.nav button{background:none;border:0;color:var(--mut);font-weight:600;padding:8px 10px;font-size:14.5px;border-radius:10px;min-height:42px;white-space:nowrap}
+.nav button:hover{color:var(--ink)}
+.nav button[aria-current=page]{background:light-dark(#e8f1fc,#13284a);color:light-dark(#0868c9,#fff)}
+.n{display:inline-block;min-width:19px;padding:0 6px;border-radius:999px;background:var(--acc);color:#0b2545;font-size:11.5px;font-weight:700;margin-left:4px;text-align:center;line-height:18px}
+.quem{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);font-weight:600}
+button.sair{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid light-dark(#0b2545,#c9d4ea);background:transparent;color:light-dark(#0b2545,#e8edf6);font-weight:700}
+button.sair:hover{background:#0b2545;color:#fff}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bnav .in{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.bnav button{background:none;border:0;border-radius:0;padding:7px 2px 8px;font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;position:relative;white-space:nowrap}
+.bnav button svg{width:22px;height:22px}
+.bnav button[aria-current=page]{color:light-dark(#0b2545,#fff)}.bnav button[aria-current=page] svg{color:var(--acc)}
+.bnav .n{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+@media(max-width:900px){.nav,#quemNome{display:none}.bnav{display:block}}
+@media(min-width:901px){body{padding-bottom:0}}
+.capa{background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 3px,transparent 3px 15px),radial-gradient(120% 150% at 85% 0%,#4a86cf 0%,#2a64aa 45%,#1b4a86 100%);color:#fff;padding:28px 0 32px}
+.rodape{background:linear-gradient(90deg,#0872d8,#3f7fa8 45%,#b39616) top/100% 3px no-repeat,#0b2545;color:#c9d4ea;margin-top:28px;padding:26px 0 22px;font-size:14px}
+.rodape .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:22px}
+.rodape .marca{margin-bottom:12px}.rodape .marca img{height:50px;width:auto;display:block}
+.rodape p{margin:0;max-width:40ch;line-height:1.5}
+.rodape h4{margin:0 0 8px;color:#fff;font-size:14px}
+.rodape ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rodape ul button{background:none;border:0;padding:2px 0;min-height:30px;color:#c9d4ea;font-size:14px;text-align:left;border-radius:0}
+.rodape ul button:hover{color:var(--ouro)}
+.rodape .base{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#93a3c2}
+@media(max-width:640px){.rodape .wrap{grid-template-columns:1fr 1fr}.rodape .sobre{grid-column:1/-1}}
+.capa .centro{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:820px}
+.saud{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 18px}
+.ks-capa{width:48px;height:48px;border-radius:13px;box-shadow:0 6px 16px -8px rgba(0,0,0,.5);flex:none}
+.capa h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+.caixa{width:100%;max-width:720px;background:var(--card);color:var(--ink);border-radius:20px;padding:14px 14px 10px 18px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);text-align:left;border:1px solid rgba(255,255,255,.4)}
+.caixa:focus-within{box-shadow:0 0 0 3px rgba(212,175,55,.55),0 18px 40px -22px rgba(0,0,0,.55)}
+.caixa textarea{border:0;background:transparent;padding:4px 0;min-height:52px;resize:none;font-size:17px;line-height:1.45;outline:none;color:var(--ink)}
+.caixa-base{display:flex;align-items:center;gap:10px}
+.caixa .dica{flex:1;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enviar{margin-left:auto;width:42px;height:42px;min-height:0;border-radius:12px;border:0;padding:0;background:var(--ouro);color:#0b2545;display:grid;place-items:center;flex:none}
+.enviar svg{width:20px;height:20px}.enviar:hover{background:#e2c25a}
+.sugestoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;max-width:760px}
+.sugestoes button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px;font-weight:600}
+.sugestoes button:hover{background:rgba(255,255,255,.22)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:720px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;text-align:left;color:#fff;min-height:0;cursor:pointer}
+.chip b{display:block;font:800 clamp(22px,3.6vw,28px)/1.05 "Red Hat Display",sans-serif}
+.chip span{display:block;font-size:13px;color:#eaf1fb}
+.chip.acc{background:#fff;border-color:#fff}.chip.acc b{color:#0b2545}.chip.acc span{color:#5a6680}
+.anel-mini{display:flex;align-items:center;gap:10px;cursor:default}
+.anel-mini svg{width:46px;height:46px;flex:none}
+.anel-mini b{font-size:clamp(20px,3.4vw,26px)!important}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.caixa .dica{display:none}.saud{gap:10px}.ks-capa{width:40px;height:40px}}
+main{max-width:1100px;margin:0 auto;padding:18px max(3vw,14px) 60px}
 button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#0b2545;font-weight:700}
 button.perigo{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 button.mini{min-height:36px;padding:5px 11px;font-size:14px}
-button.sair{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:38px;padding:5px 12px}
 button:disabled{opacity:.55;cursor:default}
 input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 textarea{min-height:200px;line-height:1.45}
 label{font-size:14px;color:var(--mut)}
 a{color:var(--azul)}
 h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
-.login{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border-radius:16px;border:1px solid var(--line)}
-.login h2{margin:0 0 4px}.login p{color:var(--mut);margin:0 0 16px;font-size:14px}.login input{margin-bottom:10px}
+.entrada{min-height:100vh;background:repeating-linear-gradient(118deg,rgba(255,255,255,.04) 0 3px,transparent 3px 15px) top/100% 320px no-repeat,linear-gradient(160deg,#143e72,#0b2545 55%,#071a33) top/100% 320px no-repeat,var(--bg);padding:48px 16px}
+.entrada .marca{display:flex;align-items:center;gap:12px;justify-content:center;color:#fff;margin-bottom:22px}
+.entrada .marca img{height:84px;width:auto;display:block}
+.login{max-width:420px;margin:0 auto;padding:26px;background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(11,37,69,.5)}
+.login h2{margin:0 0 4px;font-size:26px}.login p{color:var(--mut);margin:0 0 16px;font-size:15px}
+.login label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px;color:var(--ink)}
+.login .pri{width:100%;margin-top:16px;min-height:50px;font-size:16px}
+.login .alt{background:none;border:0;color:var(--azul);font-weight:600;padding:8px 0;margin-top:8px;min-height:0}
 .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
-.msg.erro{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.msg.ok{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}.msg.info{background:var(--suave);color:var(--mut)}
+.msg.erro{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.msg.ok{background:light-dark(#e3f5ec,#12301f);color:var(--ok)}.msg.info{background:var(--suave);color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.card.inadimplente{border-left-color:var(--red)}.card.pago,.card.porcentagem{border-left-color:var(--acc)}
+.card.inadimplente{border-left-color:var(--red)}.card.pago,.card.porcentagem{border-left-color:var(--ok)}
 .card.aguardando,.card.nao_encontrado,.card.sem_cliente{border-left-color:var(--ama)}
 .card h4{margin:0 0 4px;font-size:16px}
 .info{font-size:14px;color:var(--mut)}.info b{color:var(--ink);font-weight:600}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:0 4px 2px 0;white-space:nowrap}
-.t-red{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.t-verde{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}
+.t-red{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.t-verde{background:light-dark(#e3f5ec,#12301f);color:var(--ok)}
 .t-ama{background:light-dark(#fff3dc,#3a2a0a);color:var(--ama)}.t-cinza{background:var(--suave);color:var(--mut)}
 .alerta{font-size:14px;margin-top:6px;color:var(--ama)}.sug{font-size:14px;margin-top:6px}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -57,32 +121,42 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 </head>
 <body>
 
-<section id="telaLogin" class="login" hidden>
-  <h2>Cobranças KAES</h2>
-  <p>Entre com seu e-mail e senha. Só e-mails autorizados veem os dados.</p>
-  <form id="formLogin">
-    <input id="email" type="email" autocomplete="username" placeholder="E-mail" required>
-    <input id="senha" type="password" autocomplete="current-password" placeholder="Senha (mínimo 8 caracteres)" minlength="8" required>
-    <div class="linha"><button class="pri" type="submit">Entrar</button><button type="button" id="btnCriar">Criar minha conta</button></div>
-  </form>
-  <div id="msgLogin"></div>
-</section>
+<div id="telaLogin" class="entrada" hidden>
+  <div class="marca"><img src="logo-kaes.png" alt="KAES Marketing Co." class="logo-full"></div>
+  <section class="login">
+    <h2>Bem-vindo de volta!</h2>
+    <p>Entre para ver como estão as cobranças da equipe hoje.</p>
+    <form id="formLogin">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="pri" type="submit">Entrar</button>
+    </form>
+    <button type="button" class="alt" id="btnCriar">Primeiro acesso? Criar minha conta</button>
+    <div id="msgLogin"></div>
+  </section>
+</div>
 
 <div id="telaApp" hidden>
-<header>
-  <div class="topo">
-    <h1>Cobranças KAES<small id="quando">Ainda não checado hoje</small></h1>
-    <button class="sair" id="btnSair">Sair</button>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" data-aba="inicio" aria-label="Início"><img src="logo-ks.png" alt="" class="ks"><span><b>KAES Cobranças</b><small id="quando">Ainda não checado hoje</small></span></button>
+    <nav class="nav" id="abas"><button data-aba="inicio" aria-current="page">Início</button><button data-aba="resultados">Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar">Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens">Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes">Clientes</button><button data-aba="config">Ajustes</button></nav>
+    <div class="quem"><span id="quemNome"></span><button class="sair" id="btnSair">Sair</button></div>
   </div>
-  <nav class="abas" id="abas">
-    <button data-aba="inicio" class="on">Início</button>
-    <button data-aba="resultados">Resultados<span class="n" id="nRes" hidden></span></button>
-    <button data-aba="atualizar">Atualizar<span class="n" id="nAtu" hidden></span></button>
-    <button data-aba="mensagens">Mensagens<span class="n" id="nMsg" hidden></span></button>
-    <button data-aba="clientes">Clientes</button>
-    <button data-aba="config">⚙️ Config.</button>
-  </nav>
 </header>
+<nav class="bnav" aria-label="Navegação"><div class="in"><button data-aba="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</button><button data-aba="resultados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button><button data-aba="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button></div></nav>
+<section class="capa" id="capa">
+  <div class="wrap centro">
+    <div class="saud"><img src="icone.png" alt="" class="ks-capa"><h1 id="capaTitulo">Olá!</h1></div>
+    <form class="caixa" id="formCmd2">
+      <textarea id="cmd2" rows="2" placeholder="Como posso ajudar hoje?" aria-label="O que você precisa?"></textarea>
+      <div class="caixa-base"><span class="dica">Ex.: “quem tá devendo?” · “mensagem pro João sem juros”</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    </form>
+    <div class="sugestoes">
+      <button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir no Asaas</button><button data-cmd="mensagens">✉️ Gerar mensagens</button><button data-cmd="procurar">🔍 Procurar cliente</button><button data-cmd="contratos">📄 Contratos vencidos</button>
+    </div>
+  </div>
+</section>
 <main>
 <div id="aviso"></div>
 
@@ -91,18 +165,34 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 <style>
 .comando{display:flex;gap:8px;margin-bottom:12px}.comando input{flex:1}
 .atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:16px}
-.atalhos button{text-align:left;padding:12px 14px;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.atalhos button b{font-size:15px}.atalhos button span{font-size:12.5px;color:var(--mut)}
+.atalhos button{text-align:left;padding:14px;min-height:78px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border-radius:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.atalhos button:hover{border-color:light-dark(#0b2545,#86aaff);box-shadow:0 6px 18px -10px rgba(11,37,69,.45);transform:translateY(-1px)}
+.atalhos-tit{font:700 18px "Red Hat Display",sans-serif;margin:22px 0 10px}
+.painel-cab{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:26px 0 12px}
+.emdia{display:flex;align-items:center;gap:10px;flex:none}.emdia svg{width:52px;height:52px}
+.emdia b{display:block;font:800 22px/1 "Red Hat Display",sans-serif}.emdia span{font-size:13px;color:var(--mut)}
+.painel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:900px){.painel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.painel{grid-template-columns:1fr}}
+@media(max-width:600px){.painel-cab{flex-wrap:wrap}}
+.pc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pc.inad{border-top-color:var(--red)}.pc.atu{border-top-color:var(--acc)}.pc.conf{border-top-color:var(--ama)}.pc.hoje{border-top-color:var(--azul)}
+.pc-cab{display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:0;min-height:0;text-align:left;color:var(--ink)}
+.pc-cab b{font:800 28px/1 "Red Hat Display",sans-serif}.pc-cab span{font-weight:700;font-size:15px}
+.pc-cab:hover span{text-decoration:underline}
+.nomes{display:flex;flex-direction:column;gap:2px}
+.nomes button{background:none;border:0;border-radius:8px;padding:4px 6px;margin:0 -6px;min-height:32px;text-align:left;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.nomes button:hover{background:var(--suave)}
+.nomes small{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.nomes .vazio{padding:2px 0;font-size:13.5px}
+.atalhos button b{font:700 16px "Red Hat Display",sans-serif}.atalhos button span{font-size:12.5px;color:var(--mut)}
 .atalhos button.destaque{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .conversa{display:flex;flex-direction:column;gap:8px}
 .bolha{max-width:92%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;background:var(--card);border:1px solid var(--line)}
-.bolha.eu{align-self:flex-end;background:var(--verde);color:#fff;border-color:var(--verde)}
+.bolha.eu{align-self:flex-end;background:var(--marinho);color:#fff;border-color:var(--marinho)}
 .bolha .acoes button{font-size:14px;min-height:36px;padding:5px 11px}
 </style>
-  <form class="comando" id="formCmd">
-    <input id="cmd" placeholder='Ex.: "procura o João", "mensagem pro João sem juros"' autocomplete="off">
-    <button class="pri" type="submit">Enviar</button>
-  </form>
+  <h2 class="atalhos-tit">O que vamos fazer?</h2>
   <div class="atalhos">
     <button class="destaque" data-cmd="geral"><b>🗂️ Atualização Geral</b><span>Cobranças vencidas + contratos vencidos</span></button>
     <button data-cmd="cobrancas"><b>⏰ Checar cobranças vencidas</b><span>Confere no Asaas e prepara PAGO / INADIMPLENTE</span></button>
@@ -111,6 +201,15 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
     <button data-cmd="mensagens"><b>✉️ Gerar mensagens</b><span>Para todos os inadimplentes</span></button>
     <button data-cmd="mensagem_cliente"><b>👤 Mensagem p/ cliente</b><span>Escolha a cobrança, com ou sem juros</span></button>
     <button data-cmd="procurar"><b>🔍 Procurar cliente</b><span>Ficha do ClickUp + cobranças do Asaas</span></button>
+  </div>
+  <div class="painel-cab"><div><h2 class="atalhos-tit" style="margin:0">Como está a carteira</h2><p class="info" id="capaTexto" style="margin:2px 0 0">Faça a primeira checagem do dia para ver os nomes.</p></div>
+    <div class="emdia" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0872d8"/><stop offset=".55" stop-color="#7f9a6a"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs><circle cx="60" cy="60" r="48" fill="none" stroke="var(--suave)" stroke-width="16"/><circle id="anelArco" cx="60" cy="60" r="48" fill="none" stroke="url(#gAnel)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .8s ease"/></svg><div><b id="anelPct">–</b><span id="anelTxt">Em dia</span></div></div>
+  </div>
+  <div class="painel">
+    <div class="pc inad"><button class="pc-cab" data-ir-aba="resultados" data-filtro="inadimplente"><b id="cInad">–</b><span>Inadimplentes</span></button><div class="nomes" id="nInad"></div></div>
+    <div class="pc atu"><button class="pc-cab" data-ir-aba="atualizar"><b id="cAtu">–</b><span>Para atualizar</span></button><div class="nomes" id="nAtu"></div></div>
+    <div class="pc conf"><button class="pc-cab" data-ir-aba="resultados" data-filtro="conferir"><b id="cConf">–</b><span>Para conferir</span></button><div class="nomes" id="nConf"></div></div>
+    <div class="pc hoje"><button class="pc-cab" data-ir-aba="resultados" data-filtro="hoje"><b id="cHoje">–</b><span>Vencem hoje</span></button><div class="nomes" id="nHoje"></div></div>
   </div>
   <div class="conversa" id="conversa"></div>
 </section>
@@ -136,7 +235,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .filtro button{border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px}.filtro button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
-.item .mud{font-size:14px;margin-top:2px}.item .mud b{color:var(--acc)}.item .mud b.r{color:var(--red)}
+.item .mud{font-size:14px;margin-top:2px}.item .mud b{color:var(--azul)}.item .mud b.r{color:var(--red)}
 .item input[type=date]{width:auto;padding:4px 8px;font-size:15px;min-height:36px}
 .barraAplicar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin-top:10px}
 .certos{font-size:14px;color:var(--mut)}
@@ -181,7 +280,15 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
 
 <!-- ============================== CONFIG -->
 <section data-pagina="config" hidden>
-  <h2>Modelos de mensagem</h2>
+  <h2>Seu nome</h2>
+  <p class="info">Como o app deve te chamar neste aparelho.</p>
+  <div class="linha"><input id="cfgNome" style="flex:1;max-width:320px" placeholder="Ex.: Junior"><button id="cfgNomeSalvar">Salvar</button></div>
+  <h2 style="margin-top:28px">Status que entram na checagem</h2>
+  <p class="info">Só as tarefas do ClickUp nesses status são conferidas nas checagens. A escolha vale para toda a equipe.</p>
+  <style>.stgrid{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}label.st{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;background:var(--card);color:var(--ink);font-size:14.5px;cursor:pointer;min-height:42px}label.st input{width:20px;height:20px;margin:0;accent-color:var(--acc)}label.st:has(input:checked){border-color:var(--acc);background:light-dark(#fbf4dc,#2a2410);font-weight:600}</style>
+  <div id="cfgStatus" class="stgrid"><p class="info">Carregando…</p></div>
+  <div class="acoes"><button class="pri" id="cfgStatusSalvar">Salvar status</button><button id="cfgStatusPadrao">Voltar ao padrão</button></div>
+  <h2 style="margin-top:28px">Modelos de mensagem</h2>
   <p class="info">Use [NOME DO CLIENTE], [DATA DE VENCIMENTO], [LINK DE COBRANÇA] e, no modelo sem juros, [NOVA DATA].</p>
   <label for="cfgModelo">Modelo padrão</label><textarea id="cfgModelo"></textarea>
   <label for="cfgModeloSJ">Modelo sem juros</label><textarea id="cfgModeloSJ"></textarea>
@@ -193,6 +300,14 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
   <div id="cfgHist" class="scroll"></div>
 </section>
 </main>
+<footer class="rodape">
+  <div class="wrap">
+    <div class="sobre"><div class="marca"><img src="logo-kaes.png" alt="KAES Marketing Co." class="logo-full"></div><p>Cobranças e contratos da KAES em um só lugar: ClickUp e Asaas conferidos juntos, com tudo confirmado por você antes de mudar.</p></div>
+    <div><h4>Atalhos</h4><ul><li><button data-cmd-rod="geral">Atualização Geral</button></li><li><button data-cmd-rod="conferir">Conferir no Asaas</button></li><li><button data-cmd-rod="mensagens">Gerar mensagens</button></li><li><button data-cmd-rod="procurar">Procurar cliente</button></li></ul></div>
+    <div><h4>Ir para</h4><ul><li><button data-ir-aba="resultados">Resultados</button></li><li><button data-ir-aba="atualizar">Atualizar ClickUp</button></li><li><button data-ir-aba="mensagens">Mensagens</button></li><li><button data-ir-aba="config">Ajustes e histórico</button></li></ul></div>
+    <div class="base"><span>© <span id="anoRod"></span> KAES Marketing Company · uso interno da equipe</span><span id="rodChecagem">Dados lidos do ClickUp e do Asaas</span></div>
+  </div>
+</footer>
 </div>
 
 <dialog id="dlg" style="border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:min(520px,94vw);padding:18px">
@@ -221,12 +336,25 @@ try { Object.assign(S.cfg, JSON.parse(localStorage.getItem("modelos") || "{}"));
 
 function aviso(texto, tipo = "erro") { $("aviso").innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ""; }
 function irPara(aba) {
-  document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("on", b.dataset.aba === aba));
+  document.querySelectorAll(".nav [data-aba], .bnav [data-aba]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.aba === aba));
+  document.querySelectorAll(".nav [aria-current], .bnav [aria-current]").forEach((b) => b.setAttribute("aria-current", "page"));
+  $("capa").hidden = aba !== "inicio";
   document.querySelectorAll("[data-pagina]").forEach((p) => (p.hidden = p.dataset.pagina !== aba));
   if (aba === "config") carregarConfig();
   window.scrollTo(0, 0);
 }
-$("abas").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { aviso(""); irPara(b.dataset.aba); } });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".nav [data-aba], .bnav [data-aba], .brand[data-aba]");
+  if (b) { aviso(""); irPara(b.dataset.aba); return; }
+  const f = e.target.closest("[data-ficha-id]");
+  if (f) { irPara("clientes"); abrirFicha({ task_id: f.dataset.fichaId }); return; }
+  const c = e.target.closest("[data-ir-aba]");
+  if (c) { if (c.dataset.irAba === "resultados") { S.filtroRes = c.dataset.filtro || null; desenharResultados(); } irPara(c.dataset.irAba); return; }
+  const k = e.target.closest(".capa [data-cmd]");
+  if (k) { executar(k.dataset.cmd); return; }
+  const r = e.target.closest("[data-cmd-rod]");
+  if (r) { irPara("inicio"); executar(r.dataset.cmdRod); }
+});
 function perguntar(html, textoSim = "Confirmar") {
   return new Promise((ok) => {
     $("dlgCorpo").innerHTML = html; $("dlgSim").textContent = textoSim;
@@ -243,15 +371,51 @@ async function copiar(texto, botao) {
 }
 
 // ====================================================================== login
-async function iniciar() { const { data } = await sb.auth.getSession(); mostrar(!!data.session); }
+async function iniciar() { const { data } = await sb.auth.getSession(); S.email = data.session?.user?.email || ""; mostrar(!!data.session); }
+function meuNome() {
+  let n = ""; try { n = localStorage.getItem("meuNome") || ""; } catch (e) {}
+  if (!n && S.email) { n = S.email.split("@")[0].split(/[._\d-]/)[0]; n = n.charAt(0).toUpperCase() + n.slice(1); }
+  return n;
+}
+function saudacao() { const h = new Date().getHours(); return h < 5 ? "Acordado até tarde" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+function desenharCapa() {
+  const nome = meuNome();
+  $("quemNome").textContent = nome ? "Olá, " + nome : "";
+  $("anoRod").textContent = new Date().getFullYear();
+  if (S.R) $("rodChecagem").textContent = "Última checagem: " + new Date(S.R.feito_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  $("capaTitulo").textContent = `${saudacao()}${nome ? ", " + nome : ""}${saudacao() === "Acordado até tarde" ? "?" : "!"}`;
+  $("cmd2").placeholder = `Como posso ajudar hoje${nome ? ", " + nome : ""}?`;
+  const R = S.R, deHoje = R && R.hoje === hojeLocal();
+  if (!R) { $("capaTexto").textContent = "Faça a primeira checagem do dia para ver os nomes."; ["nInad", "nAtu", "nConf", "nHoje"].forEach((id) => ($(id).innerHTML = '<p class="vazio">Toque em 🗂️ Atualização Geral, lá em cima.</p>')); return; }
+  const hora = new Date(R.feito_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  $("capaTexto").textContent = deHoje ? `Última checagem hoje às ${hora}. Toque num nome para abrir a ficha.` : "Dados da última checagem, de outro dia. Faça uma nova checagem.";
+  const devendo = R.vencidos.filter((v) => ["inadimplente", "aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria)).length;
+  $("cInad").textContent = R.vencidos.filter((v) => v.categoria === "inadimplente").length;
+  $("cAtu").textContent = R.plano.length;
+  $("cHoje").textContent = R.hoje_vencem.length;
+  const conf = R.vencidos.filter((v) => ["aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria));
+  $("cConf").textContent = conf.length;
+  const lista = (itens, extra) => itens.length ? itens.slice(0, 8).map((x) => `<button data-ficha-id="${esc(x.id || x.task_id)}"><span>${esc(nomeCurto(x.nome))}</span>${extra ? `<small>${esc(extra(x))}</small>` : ""}</button>`).join("") + (itens.length > 8 ? `<p class="vazio">e mais ${itens.length - 8}…</p>` : "") : '<p class="vazio">Ninguém 🎉</p>';
+  const MOT = { inadimplente: "→ Inadimplente", pago: "→ Pago", porcentagem: "→ Pago (%)", aguardando: "decidir", renovacao: "→ Renovar" };
+  const CONF = { aguardando: "aguardando", nao_encontrado: "sem cobrança", sem_cliente: "sem cadastro" };
+  $("nInad").innerHTML = lista(R.vencidos.filter((v) => v.categoria === "inadimplente"), (v) => `há ${v.dias} dia${v.dias === 1 ? "" : "s"}`);
+  $("nAtu").innerHTML = lista(R.plano, (p) => MOT[p.motivo] || "");
+  $("nConf").innerHTML = lista(conf, (v) => CONF[v.categoria] || "");
+  $("nHoje").innerHTML = lista(R.hoje_vencem, (t) => t.porcentagem ? "porcentagem" : t.asaas?.cobranca ? (t.asaas.cobranca.situacao === "paga" ? "já pagou" : "aguardando") : "");
+  const total = Math.max(R.total - R.sem_data.length, 1), emDia = Math.max(total - devendo, 0), pct = Math.round((emDia / total) * 100);
+  $("anelPct").textContent = pct + "%"; $("anelTxt").textContent = `Em dia · ${emDia} de ${total} clientes`;
+  $("anelArco").setAttribute("stroke-dasharray", `${(pct / 100) * 301.6} 301.6`);
+}
 function mostrar(logado) {
   $("telaLogin").hidden = logado; $("telaApp").hidden = !logado;
-  if (logado) { if (!$("conversa").children.length) saudar(); desenharTudo(); }
+  if (logado) desenharCapa();
+  if (logado) { desenharTudo(); }
 }
 function avisoLogin(t, tipo = "erro") { $("msgLogin").innerHTML = t ? `<div class="msg ${tipo}">${esc(t)}</div>` : ""; }
 $("formLogin").addEventListener("submit", async (e) => {
   e.preventDefault(); avisoLogin("");
-  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  S.email = $("email").value.trim();
+  const { error } = await sb.auth.signInWithPassword({ email: S.email, password: $("senha").value });
   if (error) return avisoLogin(/confirm/i.test(error.message) ? "Confirme seu e-mail primeiro (abra o link que chegou na caixa de entrada)." : "E-mail ou senha incorretos.");
   mostrar(true);
 });
@@ -296,8 +460,7 @@ function bolha(html, eu = false) {
   $("conversa").append(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d;
 }
 function saudar() {
-  const h = new Date().getHours();
-  bolha(`${h < 5 ? "Acordado até tarde, Junior?" : h < 12 ? "Bom dia, Junior!" : h < 18 ? "Boa tarde, Junior!" : "Boa noite, Junior!"} Escolha um atalho acima ou escreva o que precisa.`);
+  bolha("Escolha um atalho ou escreva o que precisa, do seu jeito. Por exemplo: “quem tá devendo?” ou “mensagem pro João”.");
 }
 async function trabalhar(rotulo, fn) {
   const b = bolha(`<span class="carregando"></span>${esc(rotulo)}…`);
@@ -389,14 +552,16 @@ function executar(acao, r = {}) {
   if (acao === "procurar") return cmdProcurar(r.cliente);
   bolha(AJUDA);
 }
-$("formCmd").addEventListener("submit", (e) => {
-  e.preventDefault(); const txt = $("cmd").value.trim(); if (!txt) return;
-  $("cmd").value = "";
+function enviarComando(campo) {
+  const txt = campo.value.trim(); if (!txt) return;
+  campo.value = "";
   const r = interpretar(txt);
   if (!r.acao) { bolha(esc(txt), true); bolha("Não entendi. " + AJUDA); return; }
   if (["procurar", "mensagem_cliente"].includes(r.acao)) bolha(esc(txt), true);
   executar(r.acao, r);
-});
+}
+$("formCmd2").addEventListener("submit", (e) => { e.preventDefault(); enviarComando($("cmd2")); });
+$("cmd2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmd2")); } });
 document.querySelector(".atalhos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) executar(b.dataset.cmd); });
 $("conversa").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
 
@@ -404,18 +569,19 @@ $("conversa").addEventListener("click", (e) => { const b = e.target.closest("[da
 const ROTULO = { inadimplente: ["Inadimplente", "t-red"], pago: ["Pago no Asaas", "t-verde"], porcentagem: ["Porcentagem", "t-verde"], aguardando: ["Aguardando", "t-ama"], nao_encontrado: ["Sem cobrança", "t-ama"], sem_cliente: ["Cliente não ligado", "t-ama"] };
 const situacaoTexto = (c) => ({ paga: "paga" + (c.pago_em ? " em " + br(c.pago_em) : ""), vencida: "vencida", aguardando: "aguardando pagamento", outra: c.status }[c.situacao] || c.status);
 function desenharTudo() {
+  desenharCapa();
   if (!S.R) return;
   const d = new Date(S.R.feito_em);
   $("quando").textContent = `Checado ${d.toLocaleDateString("pt-BR")} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` + (S.R.hoje !== hojeLocal() ? " (de outro dia)" : "");
   desenharResultados(); desenharAtualizar(); desenharMensagens();
 }
-function contador(id, n) { $(id).hidden = !n; $(id).textContent = n; }
+function contador(k, n) { document.querySelectorAll(`[data-n="${k}"]`).forEach((x) => { x.hidden = !n; x.textContent = n; }); }
 function desenharResultados() {
   const R = S.R; if (!R) return;
   const n = (c) => R.vencidos.filter((v) => v.categoria === c).length;
   const grupos = [["inadimplente", n("inadimplente"), "inadimplentes"], ["conferir", n("aguardando") + n("nao_encontrado") + n("sem_cliente"), "para conferir"], ["pago", n("pago"), "pagos"], ["porcentagem", n("porcentagem"), "porcentagem"], ["hoje", R.hoje_vencem.length, "vencem hoje"], ["contratos", R.contratos.length, "contratos p/ renovar"], ["semdata", R.sem_data.length, "sem data"]];
   $("resumo").innerHTML = grupos.map(([k, v, t]) => `<button data-f="${k}" class="${S.filtroRes === k ? "on" : ""}"><b>${v}</b><span>${t}</span></button>`).join("");
-  contador("nRes", n("inadimplente"));
+  contador("res", n("inadimplente"));
   const f = S.filtroRes;
   let html = "";
   const venc = R.vencidos.filter((v) => !f || v.categoria === f || (f === "conferir" && ["aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria)));
@@ -488,7 +654,7 @@ function desenharAtualizar() {
   document.querySelectorAll("#filtroAtu button").forEach((b) => b.classList.toggle("on", b.dataset.tipo === S.tipo));
   if (!S.R) return;
   const itens = itensDoTipo();
-  contador("nAtu", S.R.plano.length);
+  contador("atu", S.R.plano.length);
   if (!itens.length) { $("listaAtu").innerHTML = `<p class="vazio">Nada para alterar no ClickUp. 🎉</p>` + certosHtml(); return; }
   const grupo = (g, tit) => {
     const l = itens.filter((p) => p.grupo === g); if (!l.length) return "";
@@ -540,7 +706,7 @@ const montar = (modelo, nome, data, link, nova) => modelo.split("[NOME DO CLIENT
 function desenharMensagens() {
   if (!S.R) return;
   const inad = S.R.vencidos.filter((v) => v.categoria === "inadimplente" && v.asaas && v.asaas.cobranca);
-  contador("nMsg", inad.length);
+  contador("msg", inad.length);
   $("listaMsg").innerHTML = inad.length ? inad.map((v) => {
     const c = v.asaas.cobranca;
     const txt = montar(S.cfg.modelo_mensagem, primeiroNome(v.asaas.cliente.nome, v.nome), br(c.vencimento), c.link);
@@ -639,12 +805,15 @@ $("ficha").addEventListener("click", (e) => {
 
 // ====================================================================== config
 async function carregarConfig() {
+  $("cfgNome").value = meuNome();
   $("cfgModelo").value = S.cfg.modelo_mensagem; $("cfgModeloSJ").value = S.cfg.modelo_mensagem_sem_juros;
   $("cfgVinc").innerHTML = $("cfgHist").innerHTML = '<p class="info"><span class="carregando"></span>Carregando…</p>';
   try {
     const d = await chamar({ acao: "config" });
     Object.assign(S.cfg, d.config); try { localStorage.setItem("modelos", JSON.stringify(S.cfg)); } catch (e) {}
     $("cfgModelo").value = S.cfg.modelo_mensagem; $("cfgModeloSJ").value = S.cfg.modelo_mensagem_sem_juros;
+    const alvo = Array.isArray(d.config.status_alvo) && d.config.status_alvo.length ? d.config.status_alvo : STATUS_PADRAO;
+    desenharStatus(d.status_disponiveis && d.status_disponiveis.length ? d.status_disponiveis : alvo, alvo);
     $("cfgVinc").innerHTML = d.vinculos.length ? `<table class="stack"><thead><tr><th>ClickUp</th><th>Asaas</th><th>Como</th><th></th></tr></thead><tbody>${d.vinculos.map((v) => `<tr><td data-l="ClickUp">${esc(v.nome_tarefa)}</td><td data-l="Asaas">${esc(v.nome_asaas)}</td><td data-l="Como">${v.fonte === "auto" ? "automático" : "manual"}</td><td data-l=""><button class="mini" data-desv="${esc(v.task_id)}">Desfazer</button></td></tr>`).join("")}</tbody></table>` : '<p class="vazio">Nenhum ainda.</p>';
     $("cfgHist").innerHTML = d.historico.length ? `<table class="stack"><thead><tr><th>Quando</th><th>Cliente</th><th>Alteração</th><th>Resultado</th></tr></thead><tbody>${d.historico.map((h) => `<tr><td data-l="Quando">${new Date(h.quando).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td><td data-l="Cliente">${esc(nomeCurto(h.nome || ""))}</td><td data-l="Alteração">${esc(h.valor)}${h.nova_data ? " · " + br(h.nova_data) : ""}${h.antes ? ` <span class="info">(antes: ${esc(h.antes.pagamento || h.antes.contrato || "vazio")}${h.antes.vencimento ? ", " + br(h.antes.vencimento) : ""})</span>` : ""}</td><td data-l="Resultado">${h.status === "ok" ? "✅" : h.status === "pulado" ? "⏭️" : "❌"} ${esc(h.motivo || "")}</td></tr>`).join("")}</tbody></table>` : '<p class="vazio">Nenhuma alteração feita pelo app ainda.</p>';
   } catch (err) { $("cfgVinc").innerHTML = $("cfgHist").innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
@@ -653,6 +822,23 @@ $("cfgSalvar").addEventListener("click", async (e) => {
   const cfg = { modelo_mensagem: $("cfgModelo").value, modelo_mensagem_sem_juros: $("cfgModeloSJ").value };
   try { await chamar({ acao: "salvar_config", config: cfg }); Object.assign(S.cfg, cfg); try { localStorage.setItem("modelos", JSON.stringify(S.cfg)); } catch (x) {} desenharMensagens(); copiarOk(e.target, "Salvo ✓"); }
   catch (err) { aviso(err.message); }
+});
+$("cfgNomeSalvar").addEventListener("click", (e) => { try { localStorage.setItem("meuNome", $("cfgNome").value.trim()); } catch (x) {} desenharCapa(); copiarOk(e.target, "Salvo ✓"); });
+const STATUS_PADRAO = ["renovação encaminhada", "para renovar", "mensalistas - ativos"];
+const bonito = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function desenharStatus(todos, marcados) {
+  const m = new Set((marcados || []).map((x) => x.toLowerCase()));
+  $("cfgStatus").innerHTML = todos.map((t) => `<label class="st"><input type="checkbox" value="${esc(t)}" ${m.has(t.toLowerCase()) ? "checked" : ""}>${esc(bonito(t))}</label>`).join("");
+}
+$("cfgStatusPadrao").addEventListener("click", () => document.querySelectorAll("#cfgStatus input").forEach((i) => (i.checked = STATUS_PADRAO.includes(i.value.toLowerCase()))));
+$("cfgStatusSalvar").addEventListener("click", async (e) => {
+  const escolhidos = [...document.querySelectorAll("#cfgStatus input:checked")].map((i) => i.value);
+  if (!escolhidos.length) return aviso("Escolha pelo menos um status.");
+  try {
+    await chamar({ acao: "salvar_config", config: { status_alvo: escolhidos } });
+    if (S.R) S.R.feito_em = new Date(0).toISOString();
+    aviso(`Salvo. As próximas checagens vão olhar: ${escolhidos.map(bonito).join(", ")}.`, "ok"); copiarOk(e.target, "Salvo ✓");
+  } catch (err) { aviso(err.message); }
 });
 $("cfgPadrao").addEventListener("click", () => { $("cfgModelo").value = PADRAO.modelo_mensagem; $("cfgModeloSJ").value = PADRAO.modelo_mensagem_sem_juros; });
 function copiarOk(b, t) { const o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1500); }

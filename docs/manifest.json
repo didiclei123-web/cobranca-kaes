@@ -1,1 +1,1 @@
-{"name":"Cobranças KAES","short_name":"Cobranças","start_url":"./","display":"standalone","background_color":"#0f3d2e","theme_color":"#0f3d2e","icons":[{"src":"icone.png","sizes":"128x128","type":"image/png"}]}
+{"name": "KAES Cobranças", "short_name": "Cobranças", "start_url": "./", "display": "standalone", "background_color": "#0b2545", "theme_color": "#0b2545", "icons": [{"src": "icone.png", "sizes": "180x180", "type": "image/png"}, {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"}]}
