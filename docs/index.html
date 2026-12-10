@@ -45,6 +45,7 @@ button.sair:hover{background:#0b2545;color:#fff}
 .bnav button[aria-current=page]{color:light-dark(#0b2545,#fff)}.bnav button[aria-current=page] svg{color:var(--acc)}
 .bnav .n{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
 @media(max-width:900px){.nav,#quemNome{display:none}.bnav{display:block}}
+@media(max-width:480px){.bnav button{font-size:9.5px;letter-spacing:-.2px}.bnav button svg{width:20px;height:20px}}
 @media(min-width:901px){body{padding-bottom:0}}
 .capa{background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 3px,transparent 3px 15px),radial-gradient(120% 150% at 85% 0%,#4a86cf 0%,#2a64aa 45%,#1b4a86 100%);color:#fff;padding:28px 0 32px}
 .rodape{background:linear-gradient(90deg,#0872d8,#3f7fa8 45%,#b39616) top/100% 3px no-repeat,#0b2545;color:#c9d4ea;margin-top:28px;padding:26px 0 22px;font-size:14px}
@@ -140,11 +141,11 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 <header class="top">
   <div class="wrap">
     <button class="brand" data-aba="inicio" aria-label="Início"><img src="logo-ks.png" alt="" class="ks"><span><b>KAES Cobranças</b><small id="quando">Ainda não checado hoje</small></span></button>
-    <nav class="nav" id="abas"><button data-aba="inicio" aria-current="page">Início</button><button data-aba="resultados">Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar">Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens">Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes">Clientes</button><button data-aba="config">Ajustes</button></nav>
+    <nav class="nav" id="abas"><button data-aba="inicio" aria-current="page">Início</button><button data-aba="chat">Chat<span class="n" data-n="chat" hidden></span></button><button data-aba="resultados">Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar">Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens">Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes">Clientes</button><button data-aba="config">Ajustes</button></nav>
     <div class="quem"><span id="quemNome"></span><button class="sair" id="btnSair">Sair</button></div>
   </div>
 </header>
-<nav class="bnav" aria-label="Navegação"><div class="in"><button data-aba="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</button><button data-aba="resultados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button><button data-aba="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button></div></nav>
+<nav class="bnav" aria-label="Navegação"><div class="in"><button data-aba="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</button><button data-aba="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>Chat<span class="n" data-n="chat" hidden></span></button><button data-aba="resultados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button><button data-aba="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button></div></nav>
 <section class="capa" id="capa">
   <div class="wrap centro">
     <div class="saud"><img src="icone.png" alt="" class="ks-capa"><h1 id="capaTitulo">Olá!</h1></div>
@@ -211,7 +212,33 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
     <div class="pc conf"><button class="pc-cab" data-ir-aba="resultados" data-filtro="conferir"><b id="cConf">–</b><span>Para conferir</span></button><div class="nomes" id="nConf"></div></div>
     <div class="pc hoje"><button class="pc-cab" data-ir-aba="resultados" data-filtro="hoje"><b id="cHoje">–</b><span>Vencem hoje</span></button><div class="nomes" id="nHoje"></div></div>
   </div>
-  <div class="conversa" id="conversa"></div>
+</section>
+
+<!-- ============================== CHAT -->
+<section data-pagina="chat" hidden>
+<style>
+.chat{display:flex;flex-direction:column;min-height:calc(100vh - 200px)}
+.chat-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.chat-topo h2{margin:0}
+.chat .conversa{flex:1;padding-bottom:12px}
+.chat .bolha{scroll-margin-bottom:160px}
+@media(max-width:900px){.chat .bolha{scroll-margin-bottom:230px}}
+.chat-vazio{color:var(--mut);text-align:center;padding:40px 10px}
+.chat-vazio .sugestoes button{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chat-form{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;border-top:1px solid var(--line)}
+.chat-form .caixa{max-width:none;border:1px solid var(--line);box-shadow:none}
+@media(max-width:900px){.chat-form{bottom:calc(56px + env(safe-area-inset-bottom,0px))}}
+</style>
+  <div class="chat">
+    <div class="chat-topo"><h2>Chat</h2><button class="mini" id="btnLimparChat">Limpar conversa</button></div>
+    <div class="conversa" id="conversa"></div>
+    <div class="chat-vazio" id="chatVazio"><p>As respostas aparecem aqui. Escreva abaixo ou toque numa sugestão.</p>
+      <div class="sugestoes"><button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir no Asaas</button><button data-cmd="mensagens">✉️ Gerar mensagens</button><button data-cmd="ajuda">💡 O que posso pedir?</button></div></div>
+    <form class="chat-form" id="formChat">
+      <div class="caixa"><textarea id="cmdChat" rows="1" placeholder="Escreva aqui…" aria-label="Mensagem"></textarea>
+      <div class="caixa-base"><span class="dica">Enter envia · Shift+Enter pula linha</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
+    </form>
+  </div>
 </section>
 
 <!-- ============================== RESULTADOS -->
@@ -339,6 +366,7 @@ function irPara(aba) {
   document.querySelectorAll(".nav [data-aba], .bnav [data-aba]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.aba === aba));
   document.querySelectorAll(".nav [aria-current], .bnav [aria-current]").forEach((b) => b.setAttribute("aria-current", "page"));
   $("capa").hidden = aba !== "inicio";
+  if (aba === "chat") { S.naoLidas = 0; contador("chat", 0); setTimeout(() => { const u = $("conversa").lastElementChild; if (u) u.scrollIntoView({ block: "end" }); }, 30); }
   document.querySelectorAll("[data-pagina]").forEach((p) => (p.hidden = p.dataset.pagina !== aba));
   if (aba === "config") carregarConfig();
   window.scrollTo(0, 0);
@@ -353,7 +381,7 @@ document.addEventListener("click", (e) => {
   const k = e.target.closest(".capa [data-cmd]");
   if (k) { executar(k.dataset.cmd); return; }
   const r = e.target.closest("[data-cmd-rod]");
-  if (r) { irPara("inicio"); executar(r.dataset.cmdRod); }
+  if (r) { executar(r.dataset.cmdRod); window.scrollTo(0, 0); }
 });
 function perguntar(html, textoSim = "Confirmar") {
   return new Promise((ok) => {
@@ -457,7 +485,9 @@ const chave = (p) => p.task_id + ":" + p.campo;
 // ====================================================================== conversa / comandos
 function bolha(html, eu = false) {
   const d = document.createElement("div"); d.className = "bolha" + (eu ? " eu" : ""); d.innerHTML = html;
-  $("conversa").append(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d;
+  $("chatVazio").hidden = true;
+  if (document.querySelector('[data-pagina="chat"]').hidden && !eu) { S.naoLidas = (S.naoLidas || 0) + 1; contador("chat", S.naoLidas); }
+  $("conversa").append(d); d.scrollIntoView({ block: "end", behavior: "smooth" }); return d;
 }
 function saudar() {
   bolha("Escolha um atalho ou escreva o que precisa, do seu jeito. Por exemplo: “quem tá devendo?” ou “mensagem pro João”.");
@@ -465,13 +495,14 @@ function saudar() {
 async function trabalhar(rotulo, fn) {
   const b = bolha(`<span class="carregando"></span>${esc(rotulo)}…`);
   try { const html = await fn(); b.innerHTML = html; } catch (e) { b.innerHTML = `⚠️ ${esc(e.message)}`; }
+  if (!document.querySelector('[data-pagina="chat"]').hidden) b.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 const nomeCurto = (n) => n.split(/\s+-\s+|\s*\/\s*|\(/)[0].replace(/\[[^\]]*\]\s*/g, "").trim() || n;
 const nomes = (lista) => lista.length ? lista.map((x) => esc(nomeCurto(x.nome || x))).join(", ") : "ninguém";
 
 async function cmdAtualizacao(tipo) {
   const TIT = { geral: "Atualização Geral", cobrancas: "Checar cobranças vencidas", contratos: "Checar contratos vencidos" };
-  bolha(esc(TIT[tipo]), true);
+  if (!S.eco) bolha(esc(TIT[tipo]), true);
   await trabalhar("Lendo ClickUp e Asaas", async () => {
     const R = await checar();
     S.tipo = tipo; desenharAtualizar();
@@ -491,7 +522,7 @@ async function cmdAtualizacao(tipo) {
   });
 }
 async function cmdConferir() {
-  bolha("Conferir no Asaas", true);
+  if (!S.eco) bolha("Conferir no Asaas", true);
   await trabalhar("Conferindo no Asaas", async () => {
     const R = await checar(); S.filtroRes = null; desenharResultados();
     const n = (c) => R.vencidos.filter((v) => v.categoria === c);
@@ -499,7 +530,7 @@ async function cmdConferir() {
   });
 }
 async function cmdMensagens() {
-  bolha("Gerar mensagens", true);
+  if (!S.eco) bolha("Gerar mensagens", true);
   await trabalhar("Montando mensagens", async () => {
     await garantirChecagem(); desenharMensagens();
     const inad = S.R.vencidos.filter((v) => v.categoria === "inadimplente");
@@ -516,35 +547,61 @@ function cmdProcurar(nome) {
   if (nome) { $("fichaBusca").value = nome; abrirFicha({ q: nome }); } else $("fichaBusca").focus();
 }
 
+const VERBOS_BUSCA = [
+  "procura", "procurar", "procure", "procurando", "busca", "buscar", "busque", "buscando", "acha", "achar", "ache", "encontra", "encontrar", "encontre",
+  "localiza", "localizar", "localize", "pesquisa", "pesquisar", "pesquise", "ve", "ver", "veja", "vê", "olha", "olhar", "olhe", "da uma olhada", "dar uma olhada",
+  "mostra", "mostrar", "mostre", "exibe", "exibir", "exiba", "abre", "abrir", "abra", "puxa", "puxar", "puxe", "traz", "trazer", "traga",
+  "confere", "conferir", "confira", "checa", "checar", "cheque", "checka", "checkar", "verifica", "verificar", "verifique", "consulta", "consultar", "consulte",
+  "analisa", "analisar", "analise", "investiga", "investigar", "fala", "falar", "fale", "diz", "dizer", "diga", "conta", "contar", "conte",
+  "quero ver", "queria ver", "quero saber", "queria saber", "preciso ver", "preciso saber", "gostaria de ver", "ficha", "situacao", "status", "dados",
+  "informacoes", "info", "historico", "cadastro", "como ta", "como esta", "como anda", "como vai", "como fica", "como que ta", "como que esta", "cade", "onde esta", "onde ta",
+].map((v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "")).sort((a, b) => b.length - a.length);
+const RE_BUSCA = new RegExp("^(?:(?:me|pode|poderia|consegue|da pra|voce pode|vc pode|por favor|ei|oi|claude)\\s+)*(?:" + VERBOS_BUSCA.map((v) => v.replace(/ /g, "\\s+")).join("|") + ")(?:\\s+(.*))?$");
+const ENCHIMENTO_INI = /^(?:ai|aqui|pra mim|por favor|o|a|os|as|um|uma|cliente|clientes|a ficha|ficha|situacao|status|dados|informacoes|info|historico|cadastro|sobre|do|da|de|dos|das|no|na|nos|nas|em|pro|pra|para|ao|tudo sobre|como|que)\s+/;
+const ENCHIMENTO_FIM = /\s+(?:ai|aqui|pra mim|por favor|no clickup|no asaas|no sistema|agora|rapidinho|ta|esta|hoje|ok|beleza|pf|pfv|por gentileza)$/;
+const SO_ENCHIMENTO = /^(?:ai|aqui|cliente|clientes|ficha|situacao|status|dados|cadastro|o|a)?$/;
+const GENERICO = /^(?:quem|todos|todas|tudo|geral|vencid|inadimpl|devedor|devendo|atrasad|renovac|renovar|contrato|mensage|cobranc|pagament|pagos?\b|lista|carteira|asaas|clickup|hoje|ontem|amanha|semana|mes\b|isso|eles|elas|ninguem|alguem|resultado|relatorio|planilha|sistema|app|pagina|tela|atualiz|config|ajuste|status geral)/;
+function limparNome(x) {
+  let n = (x || "").trim(), antes;
+  do { antes = n; n = n.replace(ENCHIMENTO_INI, "").replace(ENCHIMENTO_FIM, "").trim(); } while (n !== antes);
+  return SO_ENCHIMENTO.test(n) ? "" : n;
+}
+function extrairBusca(t) {
+  let m = t.match(RE_BUSCA);
+  if (m) return { nome: limparNome(m[1] || "") };
+  m = t.match(/^e\s+(?:o|a)\s+(.{2,50})$/) || t.match(/^(?:sobre|e sobre)\s+(?:o|a)?\s*(.{2,50})$/);
+  if (m) return { nome: limparNome(m[1]) };
+  return null;
+}
 function interpretar(texto) {
-  const t = semAcento(texto).replace(/[?!.]+$/, "").trim();
+  const t = semAcento(texto).replace(/[?!.,;]+/g, " ").replace(/\s+/g, " ").trim();
   const r = { acao: null, cliente: null, sem_juros: /sem juros/.test(t), data: null };
   const d = texto.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
   if (d) { const a = d[3] ? (d[3].length === 2 ? "20" + d[3] : d[3]) : String(new Date().getFullYear()); r.data = `${a}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`; }
-  const busca = t.match(/^(?:me\s+)?(?:procur[ae]r?|busc[ae]r?|ach[ae]r?|encontr[ae]r?|ve|ver|olh[ae]r?|mostr[ae]r?|abr[ae]r?|puxa|confere|checa)\s+(?:ai\s+)?(?:(?:a|o)\s+)?(?:ficha\s+(?:d[oa]s?\s+|de\s+)?|cliente\s+|situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)(?:\s+(?:ai|pra mim|por favor|no clickup|no asaas))*$/) ||
-                t.match(/^como\s+(?:ta|esta|anda|fica|que ta)\s+(?:(?:a|o)\s+)?(?:situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)$/) ||
-                t.match(/^(?:qual\s+)?(?:a\s+)?(?:ficha|situacao)\s+(?:d[oa]s?|de)\s+(.{2,60}?)$/);
-  const generico = /^(?:os|as|quem|todos|todas|vencidos|inadimplentes|renovac|mensage|cobranc|lista|tudo|status|clientes|pagos|contratos?|no|na|nos|nas|em|se)\b/;
+  const busca = extrairBusca(t);
   if (/atualizacao geral|\batualiza(r)? (tudo|geral)|\bgeral\b/.test(t)) r.acao = "geral";
   else if (/\bcontratos?\b.*\b(vencid|venc[ei]|renova)|\brenovac|\brenovar\b/.test(t)) r.acao = "contratos";
   else if (/\bcobrancas?\s+(vencid|atrasad)/.test(t) || (/\b(atualiz|altera|marca|coloca|muda|passa)/.test(t) && /\b(inadimpl|status|vencid|atrasad|pago|data|vencimento)/.test(t))) r.acao = "cobrancas";
-  else if (/\b(mensage(m|ns)|cobra |lembrete|texto)/.test(t + " ")) {
-    const m = (t + " ").match(/\b(?:para|pra|pro|ao|do|da)\s+(?:o |a )?([a-z0-9 ]{3,40}?)(?:,|\.|$| que | com | venc| sem | de \d| do dia)/);
-    if (m && !/\b(todos|inadimplentes|vencidos|cobranca|cobrancas|clientes|eles|cada)\b/.test(m[1])) { r.acao = "mensagem_cliente"; r.cliente = m[1].trim(); }
+  else if (/\b(mensage(m|ns)|msg|cobra |lembrete|texto|zap|whats)/.test(t + " ")) {
+    const m = (t + " ").match(/\b(?:para|pra|pro|ao|do|da|pro cliente|pra cliente)\s+(?:o |a )?([a-z0-9 ]{3,40}?)(?:,|\.|$| que | com | venc| sem | de \d| do dia| nova data)/);
+    if (m && !/\b(todos|inadimplentes|vencidos|cobranca|cobrancas|clientes|eles|cada|todo mundo)\b/.test(m[1])) { r.acao = "mensagem_cliente"; r.cliente = m[1].trim(); }
     else r.acao = "mensagens";
   }
-  else if (busca && !generico.test(busca[1].trim())) { r.acao = "procurar"; r.cliente = busca[1].trim(); }
-  else if (/\b(confer|verific|checa|analis|quem (pagou|nao pagou|deve|ta devendo)|vencid|inadimpl|relatorio|devendo)/.test(t)) r.acao = "conferir";
-  else if (/\b(ajuda|help|comandos|o que (voce|vc) faz)\b/.test(t)) r.acao = "ajuda";
+  else if (busca && !GENERICO.test(busca.nome)) { r.acao = "procurar"; r.cliente = busca.nome || null; }
+  else if (/\b(confer|verific|chec|analis|quem (pagou|nao pagou|deve|ta devendo|esta devendo)|vencid|inadimpl|relatorio|devendo|devedor|atrasad|pagament)/.test(t)) r.acao = "conferir";
+  else if (/\b(ajuda|help|comandos|o que (voce|vc) faz|como (funciona|usa))\b/.test(t)) r.acao = "ajuda";
+  else if (t.split(" ").length <= 4 && /^[a-z0-9 ]{3,40}$/.test(t) && !GENERICO.test(t)) { r.acao = "procurar"; r.cliente = t; }
   return r;
 }
+window.__interpretar = interpretar;
 const AJUDA = `Eu entendo coisas como:
 • "atualização geral" · "checa as cobranças vencidas" · "contratos vencidos"
 • "confere no Asaas" · "quem tá devendo?"
 • "gera as mensagens" · "mensagem pra Maria" · "mensagem pro João sem juros, nova data 15/12"
-• "procura o João" · "como tá a Maria?"`;
+• "procura o João" · "checar cliente Maria" · "como tá a Maria?" · "e o João?" · ou só o nome do cliente`;
 function executar(acao, r = {}) {
   aviso("");
+  if (!["procurar", "mensagem_cliente"].includes(acao)) irPara("chat");
   if (acao === "geral" || acao === "cobrancas" || acao === "contratos") return cmdAtualizacao(acao);
   if (acao === "conferir") return cmdConferir();
   if (acao === "mensagens") return cmdMensagens();
@@ -556,14 +613,18 @@ function enviarComando(campo) {
   const txt = campo.value.trim(); if (!txt) return;
   campo.value = "";
   const r = interpretar(txt);
-  if (!r.acao) { bolha(esc(txt), true); bolha("Não entendi. " + AJUDA); return; }
-  if (["procurar", "mensagem_cliente"].includes(r.acao)) bolha(esc(txt), true);
-  executar(r.acao, r);
+  if (!r.acao) { irPara("chat"); bolha(esc(txt), true); bolha("Não entendi. " + AJUDA); return; }
+  if (!["procurar", "mensagem_cliente"].includes(r.acao)) { irPara("chat"); bolha(esc(txt), true); }
+  S.eco = true;
+  try { executar(r.acao, r); } finally { S.eco = false; }
 }
 $("formCmd2").addEventListener("submit", (e) => { e.preventDefault(); enviarComando($("cmd2")); });
+$("formChat").addEventListener("submit", (e) => { e.preventDefault(); enviarComando($("cmdChat")); });
+$("cmdChat").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmdChat")); } });
+$("btnLimparChat").addEventListener("click", () => { $("conversa").innerHTML = ""; $("chatVazio").hidden = false; });
+document.querySelector('[data-pagina="chat"]').addEventListener("click", (e) => { const b = e.target.closest(".chat-vazio [data-cmd]"); if (b) executar(b.dataset.cmd); const i = e.target.closest("[data-ir]"); if (i) irPara(i.dataset.ir); });
 $("cmd2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmd2")); } });
 document.querySelector(".atalhos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) executar(b.dataset.cmd); });
-$("conversa").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
 
 // ====================================================================== resultados
 const ROTULO = { inadimplente: ["Inadimplente", "t-red"], pago: ["Pago no Asaas", "t-verde"], porcentagem: ["Porcentagem", "t-verde"], aguardando: ["Aguardando", "t-ama"], nao_encontrado: ["Sem cobrança", "t-ama"], sem_cliente: ["Cliente não ligado", "t-ama"] };
