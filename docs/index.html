@@ -10,56 +10,49 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e6ede8);--mut:light-dark(#5b6b62,#97a89e);--line:light-dark(#dfe6e1,#26332c);--verde:#0f3d2e;--acc:light-dark(#0f7a52,#3fcf8e);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#a86a00,#ffc04d);--azul:light-dark(#2559c9,#7aa5ff)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1411);--card:light-dark(#fff,#16201b);--ink:light-dark(#14201a,#e6ede8);--mut:light-dark(#5b6b62,#97a89e);--line:light-dark(#dde5df,#26332c);--verde:#0f3d2e;--acc:light-dark(#0f7a52,#3fcf8e);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#9a6200,#ffc04d);--azul:light-dark(#2559c9,#7aa5ff);--suave:light-dark(#eef2ef,#111a16)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-header{background:var(--verde);color:#fff;padding:14px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header h1{font-size:19px;margin:0;flex:1}
-header small{opacity:.8;font-size:13px}
-main{max-width:1000px;margin:0 auto;padding:14px max(3vw,12px) 40px}
-button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+header{background:var(--verde);color:#fff;padding:10px max(3vw,12px) 0;position:sticky;top:0;z-index:5}
+.topo{display:flex;align-items:center;gap:10px}
+.topo h1{font-size:18px;margin:0;flex:1;line-height:1.2}.topo small{display:block;opacity:.8;font-size:12px;font-weight:400}
+nav.abas{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
+nav.abas button{flex:none;background:transparent;color:#ffffffcc;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;min-height:42px}
+nav.abas button.on{color:#fff;border-bottom-color:#fff;font-weight:600}
+nav.abas .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#ffffff33;font-size:12px;margin-left:4px}
+main{max-width:1060px;margin:0 auto;padding:14px max(3vw,12px) 60px}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-header button{background:#fff;color:var(--verde);border:0;font-weight:600}
-header button.sec{background:transparent;color:#fff;border:1px solid #ffffff66;font-weight:400}
-button:disabled{opacity:.55}
-input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.perigo{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.mini{min-height:36px;padding:5px 11px;font-size:14px}
+button.sair{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:38px;padding:5px 12px}
+button:disabled{opacity:.55;cursor:default}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:200px;line-height:1.45}
+label{font-size:14px;color:var(--mut)}
 a{color:var(--azul)}
+h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
 .login{max-width:380px;margin:12vh auto;padding:24px;background:var(--card);border-radius:16px;border:1px solid var(--line)}
-.login h2{margin:0 0 4px}.login p{color:var(--mut);margin:0 0 16px;font-size:14px}
-.login input{margin-bottom:10px}
+.login h2{margin:0 0 4px}.login p{color:var(--mut);margin:0 0 16px;font-size:14px}.login input{margin-bottom:10px}
 .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}
-.msg.erro{background:light-dark(#fde8e7,#3a1715);color:var(--red)}
-.msg.ok{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}
-.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 18px}
-.resumo div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.resumo b{display:block;font-size:26px;line-height:1.1}
-.resumo span{font-size:13px;color:var(--mut)}
-.abas{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-.abas button{flex:none;border-radius:999px;padding:8px 14px}
-.abas button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h3{font-size:16px;margin:20px 0 8px;color:var(--mut);font-weight:600}
+.msg.erro{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.msg.ok{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}.msg.info{background:var(--suave);color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .card.inadimplente{border-left-color:var(--red)}.card.pago,.card.porcentagem{border-left-color:var(--acc)}
 .card.aguardando,.card.nao_encontrado,.card.sem_cliente{border-left-color:var(--ama)}
 .card h4{margin:0 0 4px;font-size:16px}
-.card .info{font-size:14px;color:var(--mut)}
-.card .info b{color:var(--ink);font-weight:600}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px;white-space:nowrap}
+.info{font-size:14px;color:var(--mut)}.info b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin:0 4px 2px 0;white-space:nowrap}
 .t-red{background:light-dark(#fde8e7,#3a1715);color:var(--red)}.t-verde{background:light-dark(#e3f5ec,#12301f);color:var(--acc)}
-.t-ama{background:light-dark(#fff3dc,#3a2a0a);color:var(--ama)}.t-cinza{background:var(--bg);color:var(--mut)}
-.alerta{font-size:14px;margin-top:6px;color:var(--ama)}
-.sug{font-size:14px;margin-top:6px}
+.t-ama{background:light-dark(#fff3dc,#3a2a0a);color:var(--ama)}.t-cinza{background:var(--suave);color:var(--mut)}
+.alerta{font-size:14px;margin-top:6px;color:var(--ama)}.sug{font-size:14px;margin-top:6px}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.acoes button{min-height:38px;padding:6px 12px;font-size:14px}
-.busca{margin-top:8px;padding:10px;border-radius:10px;background:var(--bg)}
-.busca .res button{display:block;width:100%;text-align:left;margin-top:6px}
-pre.texto{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);padding:10px;border-radius:10px;margin:8px 0 0}
 .vazio{color:var(--mut);font-size:14px;padding:8px 0}
 .carregando{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
+.scroll{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -76,66 +69,203 @@ pre.texto{white-space:pre-wrap;font:14px/1.5 inherit;background:var(--bg);paddin
 </section>
 
 <div id="telaApp" hidden>
-  <header>
-    <h1>Cobranças KAES<br><small id="quando">Ainda não checado</small></h1>
-    <button id="btnChecar">Checar agora</button>
-    <button class="sec" id="btnSair">Sair</button>
-  </header>
-  <main>
-    <div id="aviso"></div>
-    <div class="resumo" id="resumo"></div>
-    <nav class="abas" id="abas">
-      <button data-aba="vencidos" class="on">Vencidos</button>
-      <button data-aba="mensagens">Mensagens</button>
-      <button data-aba="hoje">Vencem hoje</button>
-      <button data-aba="contratos">Contratos</button>
-      <button data-aba="outros">Sem data</button>
-    </nav>
-    <section id="conteudo"><p class="vazio">Toque em <b>Checar agora</b> para ler o ClickUp e o Asaas.</p></section>
-  </main>
+<header>
+  <div class="topo">
+    <h1>Cobranças KAES<small id="quando">Ainda não checado hoje</small></h1>
+    <button class="sair" id="btnSair">Sair</button>
+  </div>
+  <nav class="abas" id="abas">
+    <button data-aba="inicio" class="on">Início</button>
+    <button data-aba="resultados">Resultados<span class="n" id="nRes" hidden></span></button>
+    <button data-aba="atualizar">Atualizar<span class="n" id="nAtu" hidden></span></button>
+    <button data-aba="mensagens">Mensagens<span class="n" id="nMsg" hidden></span></button>
+    <button data-aba="clientes">Clientes</button>
+    <button data-aba="config">⚙️ Config.</button>
+  </nav>
+</header>
+<main>
+<div id="aviso"></div>
+
+<!-- ============================== INÍCIO -->
+<section data-pagina="inicio">
+<style>
+.comando{display:flex;gap:8px;margin-bottom:12px}.comando input{flex:1}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:16px}
+.atalhos button{text-align:left;padding:12px 14px;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.atalhos button b{font-size:15px}.atalhos button span{font-size:12.5px;color:var(--mut)}
+.atalhos button.destaque{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.conversa{display:flex;flex-direction:column;gap:8px}
+.bolha{max-width:92%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;background:var(--card);border:1px solid var(--line)}
+.bolha.eu{align-self:flex-end;background:var(--verde);color:#fff;border-color:var(--verde)}
+.bolha .acoes button{font-size:14px;min-height:36px;padding:5px 11px}
+</style>
+  <form class="comando" id="formCmd">
+    <input id="cmd" placeholder='Ex.: "procura o Leydson", "mensagem pro Francisco sem juros"' autocomplete="off">
+    <button class="pri" type="submit">Enviar</button>
+  </form>
+  <div class="atalhos">
+    <button class="destaque" data-cmd="geral"><b>🗂️ Atualização Geral</b><span>Cobranças vencidas + contratos vencidos</span></button>
+    <button data-cmd="cobrancas"><b>⏰ Checar cobranças vencidas</b><span>Confere no Asaas e prepara PAGO / INADIMPLENTE</span></button>
+    <button data-cmd="contratos"><b>📄 Checar contratos vencidos</b><span>Data de Renovação passou → RENOVAR</span></button>
+    <button data-cmd="conferir"><b>🔎 Conferir no Asaas</b><span>Relatório de quem pagou e quem deve</span></button>
+    <button data-cmd="mensagens"><b>✉️ Gerar mensagens</b><span>Para todos os inadimplentes</span></button>
+    <button data-cmd="mensagem_cliente"><b>👤 Mensagem p/ cliente</b><span>Escolha a cobrança, com ou sem juros</span></button>
+    <button data-cmd="procurar"><b>🔍 Procurar cliente</b><span>Ficha do ClickUp + cobranças do Asaas</span></button>
+  </div>
+  <div class="conversa" id="conversa"></div>
+</section>
+
+<!-- ============================== RESULTADOS -->
+<section data-pagina="resultados" hidden>
+<style>
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:4px 0 14px}
+.resumo button{display:block;text-align:left;border-radius:12px;padding:10px 12px;min-height:0}
+.resumo button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.resumo b{display:block;font-size:26px;line-height:1.1}.resumo span{font-size:13px;color:var(--mut)}
+.busca{margin-top:8px;padding:10px;border-radius:10px;background:var(--suave)}
+.busca .res button{display:block;width:100%;text-align:left;margin-top:6px}
+</style>
+  <div class="resumo" id="resumo"></div>
+  <div id="listaRes"><p class="vazio">Use um atalho no Início para checar.</p></div>
+</section>
+
+<!-- ============================== ATUALIZAR -->
+<section data-pagina="atualizar" hidden>
+<style>
+.filtro{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filtro button{border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px}.filtro button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
+.item .mud{font-size:14px;margin-top:2px}.item .mud b{color:var(--acc)}.item .mud b.r{color:var(--red)}
+.item input[type=date]{width:auto;padding:4px 8px;font-size:15px;min-height:36px}
+.barraAplicar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin-top:10px}
+.certos{font-size:14px;color:var(--mut)}
+.resAplic div{font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+</style>
+  <div class="filtro" id="filtroAtu">
+    <button data-tipo="geral" class="on">Geral</button><button data-tipo="cobrancas">Só cobranças</button><button data-tipo="contratos">Só contratos</button>
+  </div>
+  <div id="listaAtu"><p class="vazio">Use 🗂️ Atualização Geral, ⏰ Cobranças ou 📄 Contratos no Início.</p></div>
+</section>
+
+<!-- ============================== MENSAGENS -->
+<section data-pagina="mensagens" hidden>
+<style>
+.msgcard textarea{min-height:240px;margin-top:8px}
+.compor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.compor .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}
+.cobs button{display:block;width:100%;text-align:left;margin-top:6px}
+.cobs button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+</style>
+  <div class="compor" id="compor">
+    <h2 style="margin-top:0">👤 Mensagem para um cliente</h2>
+    <div class="linha"><input id="mcBusca" placeholder="Nome do cliente (ClickUp ou Asaas)" style="flex:1"><button id="mcProcurar">Procurar</button></div>
+    <div id="mcRes"></div>
+  </div>
+  <h2>✉️ Inadimplentes</h2>
+  <div id="listaMsg"><p class="vazio">Use ✉️ Gerar mensagens no Início.</p></div>
+</section>
+
+<!-- ============================== CLIENTES -->
+<section data-pagina="clientes" hidden>
+<style>
+.ficha dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0;font-size:15px}
+.ficha dt{color:var(--mut)}.ficha dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+  <form class="linha" id="formFicha"><input id="fichaBusca" placeholder="Nome do cliente" style="flex:1"><button class="pri" type="submit">Procurar</button></form>
+  <div id="ficha" class="ficha"></div>
+</section>
+
+<!-- ============================== CONFIG -->
+<section data-pagina="config" hidden>
+  <h2>Modelos de mensagem</h2>
+  <p class="info">Use [NOME DO CLIENTE], [DATA DE VENCIMENTO], [LINK DE COBRANÇA] e, no modelo sem juros, [NOVA DATA].</p>
+  <label for="cfgModelo">Modelo padrão</label><textarea id="cfgModelo"></textarea>
+  <label for="cfgModeloSJ">Modelo sem juros</label><textarea id="cfgModeloSJ"></textarea>
+  <div class="acoes"><button class="pri" id="cfgSalvar">Salvar modelos</button><button id="cfgPadrao">Voltar ao padrão</button></div>
+  <h2 style="margin-top:28px">Clientes ligados (ClickUp ↔ Asaas)</h2>
+  <p class="info">O app liga sozinho quando o nome bate. Aqui você confere e desfaz ligações erradas.</p>
+  <div id="cfgVinc" class="scroll"></div>
+  <h2 style="margin-top:28px">Histórico de alterações no ClickUp</h2>
+  <div id="cfgHist" class="scroll"></div>
+</section>
+</main>
 </div>
+
+<dialog id="dlg" style="border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:min(520px,94vw);padding:18px">
+  <div id="dlgCorpo"></div>
+  <div class="acoes" style="justify-content:flex-end"><button id="dlgNao">Cancelar</button><button class="pri" id="dlgSim">Confirmar</button></div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 {
-const URL_SB = "https://rdpqycwsrfpaisephokr.supabase.co";
-const CHAVE_PUBLICA = "sb_publishable_sn74lqulHYDOPIkO8IkZzg_R3cpcamo";
-const sb = supabase.createClient(URL_SB, CHAVE_PUBLICA);
+// ====================================================================== base
+const sb = supabase.createClient("https://rdpqycwsrfpaisephokr.supabase.co", "sb_publishable_sn74lqulHYDOPIkO8IkZzg_R3cpcamo");
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const br = (iso) => iso ? iso.split("-").reverse().join("/") : "—";
+const br = (iso) => iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—";
 const real = (v) => v == null ? "" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-let R = null, aba = "vencidos";
-try { R = JSON.parse(localStorage.getItem("ultimaChecagem") || "null"); } catch (e) {}
+const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const semAcento = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const PADRAO = {
+  modelo_mensagem: "Olá, [NOME DO CLIENTE]!\n\nPassando para lembrar que sua fatura referente ao serviço de tráfego pago da KAES venceu no dia [DATA DE VENCIMENTO] e ainda está pendente:\n\n📌 Fatura de [DATA DE VENCIMENTO]\n🔗 Pague aqui: [LINK DE COBRANÇA]\n\nPedimos que regularize o pagamento o quanto antes para evitar a interrupção do serviço. Caso já tenha pago, é só nos enviar o comprovante.\n\nQualquer dúvida, fico à disposição!\n\nAtenciosamente,\nEquipe KAES",
+  modelo_mensagem_sem_juros: "Olá, [NOME DO CLIENTE]!\n\nPassando para lembrar que sua fatura referente ao serviço de tráfego pago da KAES venceu no dia [DATA DE VENCIMENTO] e ainda está pendente. Para facilitar, alteramos o vencimento para [NOVA DATA], sem cobrança de juros:\n\n📌 Fatura de [DATA DE VENCIMENTO] (novo vencimento: [NOVA DATA], sem juros)\n🔗 Pague aqui: [LINK DE COBRANÇA]\n\nPedimos que regularize o pagamento o quanto antes para evitar a interrupção do serviço. Caso já tenha pago, é só nos enviar o comprovante.\n\nQualquer dúvida, fico à disposição!\n\nAtenciosamente,\nEquipe KAES",
+};
+const S = { R: null, cfg: { ...PADRAO }, tipo: "geral", marcados: {}, datas: {}, filtroRes: null, mc: null, aplicando: false };
+try { S.R = JSON.parse(localStorage.getItem("ultimaChecagem") || "null"); } catch (e) {}
+try { Object.assign(S.cfg, JSON.parse(localStorage.getItem("modelos") || "{}")); } catch (e) {}
 
-// ---------------------------------------------------------------- login
-async function iniciar() {
-  const { data } = await sb.auth.getSession();
-  mostrar(!!data.session);
+function aviso(texto, tipo = "erro") { $("aviso").innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ""; }
+function irPara(aba) {
+  document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("on", b.dataset.aba === aba));
+  document.querySelectorAll("[data-pagina]").forEach((p) => (p.hidden = p.dataset.pagina !== aba));
+  if (aba === "config") carregarConfig();
+  window.scrollTo(0, 0);
 }
+$("abas").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { aviso(""); irPara(b.dataset.aba); } });
+function perguntar(html, textoSim = "Confirmar") {
+  return new Promise((ok) => {
+    $("dlgCorpo").innerHTML = html; $("dlgSim").textContent = textoSim;
+    const fim = (v) => { $("dlg").close(); $("dlgSim").onclick = $("dlgNao").onclick = null; ok(v); };
+    $("dlgSim").onclick = () => fim(true); $("dlgNao").onclick = () => fim(false);
+    $("dlg").showModal();
+  });
+}
+async function copiar(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); } catch (e) {
+    const t = document.createElement("textarea"); t.value = texto; document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  if (botao) { const o = botao.textContent; botao.textContent = "Copiado ✓"; setTimeout(() => (botao.textContent = o), 1600); }
+}
+
+// ====================================================================== login
+async function iniciar() { const { data } = await sb.auth.getSession(); mostrar(!!data.session); }
 function mostrar(logado) {
   $("telaLogin").hidden = logado; $("telaApp").hidden = !logado;
-  if (logado && R) desenhar();
+  if (logado) { if (!$("conversa").children.length) saudar(); desenharTudo(); }
 }
-function aviso(alvo, texto, tipo = "erro") { $(alvo).innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ""; }
-
+function avisoLogin(t, tipo = "erro") { $("msgLogin").innerHTML = t ? `<div class="msg ${tipo}">${esc(t)}</div>` : ""; }
 $("formLogin").addEventListener("submit", async (e) => {
-  e.preventDefault(); aviso("msgLogin", "");
+  e.preventDefault(); avisoLogin("");
   const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
-  if (error) return aviso("msgLogin", /confirm/i.test(error.message) ? "Confirme seu e-mail primeiro (abra o link que chegou na sua caixa de entrada)." : "E-mail ou senha incorretos.");
+  if (error) return avisoLogin(/confirm/i.test(error.message) ? "Confirme seu e-mail primeiro (abra o link que chegou na caixa de entrada)." : "E-mail ou senha incorretos.");
   mostrar(true);
 });
 $("btnCriar").addEventListener("click", async () => {
-  aviso("msgLogin", "");
+  avisoLogin("");
   const email = $("email").value.trim(), password = $("senha").value;
-  if (!email || password.length < 8) return aviso("msgLogin", "Preencha o e-mail e uma senha com pelo menos 8 caracteres.");
+  if (!email || password.length < 8) return avisoLogin("Preencha o e-mail e uma senha com pelo menos 8 caracteres.");
   const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
-  if (error) return aviso("msgLogin", error.message);
-  aviso("msgLogin", "Conta criada! Abra o e-mail de confirmação que enviamos e depois volte aqui para entrar.", "ok");
+  if (error) return avisoLogin(error.message);
+  avisoLogin("Conta criada! Abra o e-mail de confirmação e depois volte aqui para entrar.", "ok");
 });
 $("btnSair").addEventListener("click", async () => { await sb.auth.signOut(); mostrar(false); });
 
-// ---------------------------------------------------------------- função
+// ====================================================================== servidor
 async function chamar(corpo) {
   const { data, error } = await sb.functions.invoke("cobrancas", { body: corpo });
   if (error) {
@@ -147,101 +277,392 @@ async function chamar(corpo) {
   if (data && data.erro) throw new Error(data.erro);
   return data;
 }
-
-$("btnChecar").addEventListener("click", checar);
 async function checar() {
-  const b = $("btnChecar"); b.disabled = true; b.innerHTML = '<span class="carregando"></span>Checando…';
-  aviso("aviso", "");
-  try {
-    R = await chamar({ acao: "checar" });
-    R.feito_em = new Date().toISOString();
-    try { localStorage.setItem("ultimaChecagem", JSON.stringify(R)); } catch (e) {}
-    desenhar();
-  } catch (e) { aviso("aviso", e.message); }
-  b.disabled = false; b.textContent = "Checar agora";
+  const R = await chamar({ acao: "checar" });
+  R.feito_em = new Date().toISOString();
+  S.R = R; S.marcados = {}; S.datas = {};
+  for (const p of R.plano) { S.marcados[chave(p)] = p.marcado; if (p.nova_data) S.datas[chave(p)] = p.nova_data; }
+  try { localStorage.setItem("ultimaChecagem", JSON.stringify(R)); } catch (e) {}
+  desenharTudo();
+  return R;
+}
+const checagemDeHoje = () => S.R && S.R.feito_em && S.R.hoje === hojeLocal() && Date.now() - Date.parse(S.R.feito_em) < 30 * 60 * 1000;
+async function garantirChecagem() { return checagemDeHoje() ? S.R : await checar(); }
+const chave = (p) => p.task_id + ":" + p.campo;
+
+// ====================================================================== conversa / comandos
+function bolha(html, eu = false) {
+  const d = document.createElement("div"); d.className = "bolha" + (eu ? " eu" : ""); d.innerHTML = html;
+  $("conversa").append(d); d.scrollIntoView({ block: "nearest", behavior: "smooth" }); return d;
+}
+function saudar() {
+  const h = new Date().getHours();
+  bolha(`${h < 5 ? "Acordado até tarde, Junior?" : h < 12 ? "Bom dia, Junior!" : h < 18 ? "Boa tarde, Junior!" : "Boa noite, Junior!"} Escolha um atalho acima ou escreva o que precisa.`);
+}
+async function trabalhar(rotulo, fn) {
+  const b = bolha(`<span class="carregando"></span>${esc(rotulo)}…`);
+  try { const html = await fn(); b.innerHTML = html; } catch (e) { b.innerHTML = `⚠️ ${esc(e.message)}`; }
+}
+const nomeCurto = (n) => n.split(/\s+-\s+|\s*\/\s*|\(/)[0].replace(/\[[^\]]*\]\s*/g, "").trim() || n;
+const nomes = (lista) => lista.length ? lista.map((x) => esc(nomeCurto(x.nome || x))).join(", ") : "ninguém";
+
+async function cmdAtualizacao(tipo) {
+  const TIT = { geral: "Atualização Geral", cobrancas: "Checar cobranças vencidas", contratos: "Checar contratos vencidos" };
+  bolha(esc(TIT[tipo]), true);
+  await trabalhar("Lendo ClickUp e Asaas", async () => {
+    const R = await checar();
+    S.tipo = tipo; desenharAtualizar();
+    const itens = R.plano.filter((p) => tipo === "geral" || (tipo === "cobrancas" ? p.grupo === "cobranca" : p.grupo === "contrato"));
+    const g = (m) => itens.filter((p) => p.motivo === m);
+    let t = `<b>${esc(TIT[tipo])}</b> · ${R.segundos}s\n`;
+    if (tipo !== "contratos") {
+      t += `🔴 Passar para INADIMPLENTE: ${nomes(g("inadimplente"))}\n🟢 Pagos (PAGO + próximo mês): ${nomes(g("pago"))}\n🟦 Porcentagem: ${nomes(g("porcentagem"))}\n`;
+      if (g("aguardando").length) t += `🟡 Remarcadas, decidir: ${nomes(g("aguardando"))}\n`;
+      const conf = R.vencidos.filter((v) => ["sem_cliente", "nao_encontrado"].includes(v.categoria));
+      if (conf.length) t += `⚠️ Conferir pessoalmente: ${nomes(conf)}\n`;
+      if (R.certos.length) t += `✔️ Já estavam certos: ${nomes(R.certos)}\n`;
+    }
+    if (tipo !== "cobrancas") t += `📄 Contratos para RENOVAR: ${nomes(g("renovacao"))}\n`;
+    t += itens.length ? `\n${itens.length} alteraç${itens.length === 1 ? "ão" : "ões"} para você revisar.<div class="acoes"><button class="pri" data-ir="atualizar">Revisar e aplicar</button><button data-ir="resultados">Ver detalhes</button></div>` : "\nNada para alterar no ClickUp. 🎉";
+    return t;
+  });
+}
+async function cmdConferir() {
+  bolha("Conferir no Asaas", true);
+  await trabalhar("Conferindo no Asaas", async () => {
+    const R = await checar(); S.filtroRes = null; desenharResultados();
+    const n = (c) => R.vencidos.filter((v) => v.categoria === c);
+    return `<b>Conferência</b> · ${R.segundos}s\n🔴 Inadimplentes: ${nomes(n("inadimplente"))}\n🟢 Pagos: ${nomes(n("pago"))}\n🟦 Porcentagem: ${nomes(n("porcentagem"))}\n🟡 Aguardando: ${nomes(n("aguardando"))}\n⚠️ Conferir: ${nomes([...n("sem_cliente"), ...n("nao_encontrado")])}\n📅 Vencem hoje: ${nomes(R.hoje_vencem)}<div class="acoes"><button class="pri" data-ir="resultados">Ver resultados</button><button data-ir="atualizar">Atualizar ClickUp</button></div>`;
+  });
+}
+async function cmdMensagens() {
+  bolha("Gerar mensagens", true);
+  await trabalhar("Montando mensagens", async () => {
+    await garantirChecagem(); desenharMensagens();
+    const inad = S.R.vencidos.filter((v) => v.categoria === "inadimplente");
+    return inad.length ? `✉️ ${inad.length} mensage${inad.length === 1 ? "m" : "ns"}: ${nomes(inad)}<div class="acoes"><button class="pri" data-ir="mensagens">Abrir mensagens</button></div>` : "Nenhum inadimplente agora. 🎉";
+  });
+}
+function cmdMensagemCliente(nome, opcoes = {}) {
+  irPara("mensagens");
+  S.mcOpcoes = opcoes;
+  if (nome) { $("mcBusca").value = nome; mcProcurar(); } else $("mcBusca").focus();
+}
+function cmdProcurar(nome) {
+  irPara("clientes");
+  if (nome) { $("fichaBusca").value = nome; abrirFicha({ q: nome }); } else $("fichaBusca").focus();
 }
 
-// ---------------------------------------------------------------- tela
-const ROTULO = {
-  inadimplente: ["Inadimplente", "t-red"], pago: ["Pago no Asaas", "t-verde"], porcentagem: ["Porcentagem", "t-verde"],
-  aguardando: ["Aguardando", "t-ama"], nao_encontrado: ["Sem cobrança", "t-ama"], sem_cliente: ["Cliente não ligado", "t-ama"],
-};
-function desenhar() {
-  if (!R) return;
-  const d = new Date(R.feito_em);
-  $("quando").textContent = `Checado ${d.toLocaleDateString("pt-BR")} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` + (R.segundos ? ` · ${R.segundos}s` : "");
-  const n = (c) => R.vencidos.filter((v) => v.categoria === c).length;
-  const conferir = n("aguardando") + n("nao_encontrado") + n("sem_cliente");
-  $("resumo").innerHTML = [
-    [n("inadimplente"), "inadimplentes"], [conferir, "para conferir"], [n("pago"), "pagos (atualizar data)"],
-    [n("porcentagem"), "porcentagem"], [R.hoje_vencem.length, "vencem hoje"], [R.contratos.length, "contratos p/ renovar"],
-  ].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
-  document.querySelectorAll("#abas button").forEach((x) => x.classList.toggle("on", x.dataset.aba === aba));
-  const c = $("conteudo");
-  if (aba === "vencidos") c.innerHTML = R.vencidos.length ? R.vencidos.map(cartao).join("") : '<p class="vazio">Nenhuma cobrança vencida. 🎉</p>';
-  if (aba === "mensagens") c.innerHTML = R.mensagens.length ? R.mensagens.map((m) => `<div class="card inadimplente"><h4>${esc(m.cliente)}</h4><pre class="texto">${esc(m.texto)}</pre><div class="acoes"><button data-copiar="${esc(m.id)}">Copiar mensagem</button></div></div>`).join("") : '<p class="vazio">Nenhuma mensagem: não há inadimplentes.</p>';
-  if (aba === "hoje") c.innerHTML = R.hoje_vencem.length ? R.hoje_vencem.map((t) => simples(t, t.porcentagem ? "Porcentagem: não precisa do Asaas" : (t.asaas?.cobranca ? `Asaas: ${situacaoTexto(t.asaas.cobranca)} · ${real(t.asaas.cobranca.valor)}` : "Asaas: sem cobrança encontrada"))).join("") : '<p class="vazio">Ninguém vence hoje.</p>';
-  if (aba === "contratos") c.innerHTML = R.contratos.length ? R.contratos.map((t) => simples(t, `Data de Renovação ${br(t.renovacao)} já passou · Status do Contrato: <b>${esc(t.contrato || "vazio")}</b> → sugestão: <b>RENOVAR</b>`)).join("") : '<p class="vazio">Nenhum contrato com renovação vencida.</p>';
-  if (aba === "outros") c.innerHTML = R.sem_data.length ? R.sem_data.map((t) => simples(t, "Sem data de vencimento no ClickUp")).join("") : '<p class="vazio">Todos têm data de vencimento.</p>';
+function interpretar(texto) {
+  const t = semAcento(texto).replace(/[?!.]+$/, "").trim();
+  const r = { acao: null, cliente: null, sem_juros: /sem juros/.test(t), data: null };
+  const d = texto.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (d) { const a = d[3] ? (d[3].length === 2 ? "20" + d[3] : d[3]) : String(new Date().getFullYear()); r.data = `${a}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`; }
+  const busca = t.match(/^(?:me\s+)?(?:procur[ae]r?|busc[ae]r?|ach[ae]r?|encontr[ae]r?|ve|ver|olh[ae]r?|mostr[ae]r?|abr[ae]r?|puxa|confere|checa)\s+(?:ai\s+)?(?:(?:a|o)\s+)?(?:ficha\s+(?:d[oa]s?\s+|de\s+)?|cliente\s+|situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)(?:\s+(?:ai|pra mim|por favor|no clickup|no asaas))*$/) ||
+                t.match(/^como\s+(?:ta|esta|anda|fica|que ta)\s+(?:(?:a|o)\s+)?(?:situacao\s+(?:d[oa]\s+|de\s+)?)?(.{2,60}?)$/) ||
+                t.match(/^(?:qual\s+)?(?:a\s+)?(?:ficha|situacao)\s+(?:d[oa]s?|de)\s+(.{2,60}?)$/);
+  const generico = /^(?:os|as|quem|todos|todas|vencidos|inadimplentes|renovac|mensage|cobranc|lista|tudo|status|clientes|pagos|contratos?|no|na|nos|nas|em|se)\b/;
+  if (/atualizacao geral|\batualiza(r)? (tudo|geral)|\bgeral\b/.test(t)) r.acao = "geral";
+  else if (/\bcontratos?\b.*\b(vencid|venc[ei]|renova)|\brenovac|\brenovar\b/.test(t)) r.acao = "contratos";
+  else if (/\bcobrancas?\s+(vencid|atrasad)/.test(t) || (/\b(atualiz|altera|marca|coloca|muda|passa)/.test(t) && /\b(inadimpl|status|vencid|atrasad|pago|data|vencimento)/.test(t))) r.acao = "cobrancas";
+  else if (/\b(mensage(m|ns)|cobra |lembrete|texto)/.test(t + " ")) {
+    const m = (t + " ").match(/\b(?:para|pra|pro|ao|do|da)\s+(?:o |a )?([a-z0-9 ]{3,40}?)(?:,|\.|$| que | com | venc| sem | de \d| do dia)/);
+    if (m && !/\b(todos|inadimplentes|vencidos|cobranca|cobrancas|clientes|eles|cada)\b/.test(m[1])) { r.acao = "mensagem_cliente"; r.cliente = m[1].trim(); }
+    else r.acao = "mensagens";
+  }
+  else if (busca && !generico.test(busca[1].trim())) { r.acao = "procurar"; r.cliente = busca[1].trim(); }
+  else if (/\b(confer|verific|checa|analis|quem (pagou|nao pagou|deve|ta devendo)|vencid|inadimpl|relatorio|devendo)/.test(t)) r.acao = "conferir";
+  else if (/\b(ajuda|help|comandos|o que (voce|vc) faz)\b/.test(t)) r.acao = "ajuda";
+  return r;
 }
-function situacaoTexto(c) { return { paga: "paga" + (c.pago_em ? " em " + br(c.pago_em) : ""), vencida: "vencida", aguardando: "aguardando pagamento", outra: c.status }[c.situacao] || c.status; }
+const AJUDA = `Eu entendo coisas como:
+• "atualização geral" · "checa as cobranças vencidas" · "contratos vencidos"
+• "confere no Asaas" · "quem tá devendo?"
+• "gera as mensagens" · "mensagem pro Francisco" · "mensagem pro Anderlanio sem juros, nova data 15/12"
+• "procura o Leydson" · "como tá o Pablo?"`;
+function executar(acao, r = {}) {
+  aviso("");
+  if (acao === "geral" || acao === "cobrancas" || acao === "contratos") return cmdAtualizacao(acao);
+  if (acao === "conferir") return cmdConferir();
+  if (acao === "mensagens") return cmdMensagens();
+  if (acao === "mensagem_cliente") return cmdMensagemCliente(r.cliente, { sem_juros: r.sem_juros, nova_data: r.data });
+  if (acao === "procurar") return cmdProcurar(r.cliente);
+  bolha(AJUDA);
+}
+$("formCmd").addEventListener("submit", (e) => {
+  e.preventDefault(); const txt = $("cmd").value.trim(); if (!txt) return;
+  $("cmd").value = "";
+  const r = interpretar(txt);
+  if (!r.acao) { bolha(esc(txt), true); bolha("Não entendi. " + AJUDA); return; }
+  if (["procurar", "mensagem_cliente"].includes(r.acao)) bolha(esc(txt), true);
+  executar(r.acao, r);
+});
+document.querySelector(".atalhos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) executar(b.dataset.cmd); });
+$("conversa").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irPara(b.dataset.ir); });
+
+// ====================================================================== resultados
+const ROTULO = { inadimplente: ["Inadimplente", "t-red"], pago: ["Pago no Asaas", "t-verde"], porcentagem: ["Porcentagem", "t-verde"], aguardando: ["Aguardando", "t-ama"], nao_encontrado: ["Sem cobrança", "t-ama"], sem_cliente: ["Cliente não ligado", "t-ama"] };
+const situacaoTexto = (c) => ({ paga: "paga" + (c.pago_em ? " em " + br(c.pago_em) : ""), vencida: "vencida", aguardando: "aguardando pagamento", outra: c.status }[c.situacao] || c.status);
+function desenharTudo() {
+  if (!S.R) return;
+  const d = new Date(S.R.feito_em);
+  $("quando").textContent = `Checado ${d.toLocaleDateString("pt-BR")} às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` + (S.R.hoje !== hojeLocal() ? " (de outro dia)" : "");
+  desenharResultados(); desenharAtualizar(); desenharMensagens();
+}
+function contador(id, n) { $(id).hidden = !n; $(id).textContent = n; }
+function desenharResultados() {
+  const R = S.R; if (!R) return;
+  const n = (c) => R.vencidos.filter((v) => v.categoria === c).length;
+  const grupos = [["inadimplente", n("inadimplente"), "inadimplentes"], ["conferir", n("aguardando") + n("nao_encontrado") + n("sem_cliente"), "para conferir"], ["pago", n("pago"), "pagos"], ["porcentagem", n("porcentagem"), "porcentagem"], ["hoje", R.hoje_vencem.length, "vencem hoje"], ["contratos", R.contratos.length, "contratos p/ renovar"], ["semdata", R.sem_data.length, "sem data"]];
+  $("resumo").innerHTML = grupos.map(([k, v, t]) => `<button data-f="${k}" class="${S.filtroRes === k ? "on" : ""}"><b>${v}</b><span>${t}</span></button>`).join("");
+  contador("nRes", n("inadimplente"));
+  const f = S.filtroRes;
+  let html = "";
+  const venc = R.vencidos.filter((v) => !f || v.categoria === f || (f === "conferir" && ["aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria)));
+  if (!f || !["hoje", "contratos", "semdata"].includes(f)) html += venc.length ? venc.map(cartao).join("") : (f ? '<p class="vazio">Nenhum.</p>' : '<p class="vazio">Nenhuma cobrança vencida. 🎉</p>');
+  if (!f || f === "hoje") html += (f ? "" : "<h3>Vencem hoje</h3>") + (R.hoje_vencem.length ? R.hoje_vencem.map((t) => simples(t, t.porcentagem ? "Porcentagem: não precisa do Asaas" : (t.asaas?.cobranca ? `Asaas: ${situacaoTexto(t.asaas.cobranca)} · ${real(t.asaas.cobranca.valor)} · <a href="${esc(t.asaas.cobranca.link)}" target="_blank" rel="noopener">fatura</a>` : "Asaas: sem cobrança encontrada"))).join("") : '<p class="vazio">Ninguém.</p>');
+  if (!f || f === "contratos") html += (f ? "" : "<h3>Contratos com renovação vencida</h3>") + (R.contratos.length ? R.contratos.map((t) => simples(t, `Renovação ${br(t.renovacao)} · Status do Contrato: <b>${esc(t.contrato || "vazio")}</b>`)).join("") : '<p class="vazio">Nenhum.</p>');
+  if (f === "semdata") html += R.sem_data.length ? R.sem_data.map((t) => simples(t, "Sem data de vencimento no ClickUp")).join("") : '<p class="vazio">Nenhum.</p>';
+  $("listaRes").innerHTML = html;
+}
+$("resumo").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.filtroRes = S.filtroRes === b.dataset.f ? null : b.dataset.f; desenharResultados(); });
 function simples(t, txt) { return `<div class="card"><h4><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.nome)}</a></h4><div class="info">Vencimento ${br(t.vencimento)} · ${esc(t.status)}</div><div class="sug">${txt}</div></div>`; }
 function cartao(v) {
   const [rot, cls] = ROTULO[v.categoria] || [v.categoria, "t-cinza"];
   const a = v.asaas, c = a && a.cobranca;
-  let h = `<div class="card ${v.categoria}" id="c-${esc(v.id)}"><h4><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nome)}</a></h4>`;
+  let h = `<div class="card ${v.categoria}"><h4><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nome)}</a></h4>`;
   h += `<div><span class="tag ${cls}">${rot}</span><span class="tag t-cinza">venceu ${br(v.vencimento)} · há ${v.dias} dia${v.dias === 1 ? "" : "s"}</span><span class="tag t-cinza">ClickUp: ${esc(v.pagamento || "vazio")}</span></div>`;
   if (a && a.cliente) h += `<div class="info" style="margin-top:6px">Asaas: <b>${esc(a.cliente.nome)}</b>${a.casamento && a.casamento.status === "auto" ? " (ligado automaticamente)" : ""}</div>`;
   if (c) h += `<div class="info">Cobrança de ${br(c.vencimento)} · <b>${real(c.valor)}</b> · ${situacaoTexto(c)} · <a href="${esc(c.link)}" target="_blank" rel="noopener">ver fatura</a></div>`;
-  if (a && a.outras_vencidas && a.outras_vencidas.length) h += `<div class="alerta">Outras cobranças vencidas: ${a.outras_vencidas.map((o) => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${br(o.vencimento)} (${real(o.valor)})</a>`).join(", ")}</div>`;
+  if (a && a.outras_vencidas && a.outras_vencidas.length) h += `<div class="alerta">Outras vencidas: ${a.outras_vencidas.map((o) => `<a href="${esc(o.link)}" target="_blank" rel="noopener">${br(o.vencimento)} (${real(o.valor)})</a>`).join(", ")}</div>`;
   if (v.alerta) h += `<div class="alerta">⚠️ ${esc(v.alerta)}</div>`;
-  if (v.sugestao) h += `<div class="sug">Sugestão para o ClickUp: <b>${esc(v.sugestao.campo)} → ${esc(v.sugestao.valor)}</b>${v.sugestao.nova_data ? ` e vencimento para <b>${br(v.sugestao.nova_data)}</b>` : ""}</div>`;
+  if (v.sugestao) h += `<div class="sug">Sugestão: <b>${esc(v.sugestao.campo)} → ${esc(v.sugestao.valor)}</b>${v.sugestao.nova_data ? ` e vencimento <b>${br(v.sugestao.nova_data)}</b>` : ""}</div>`;
   h += `<div class="acoes">`;
-  if (v.categoria === "inadimplente") h += `<button data-copiar="${esc(v.id)}">Copiar mensagem</button>`;
-  if (v.categoria !== "porcentagem") h += `<button data-trocar="${esc(v.id)}">${a && a.cliente ? "Trocar cliente do Asaas" : "Escolher cliente do Asaas"}</button>`;
+  if (c && c.situacao !== "paga") h += `<button class="mini" data-msg="${esc(v.id)}">✉️ Mensagem</button>`;
+  h += `<button class="mini" data-ficha="${esc(v.id)}">Ficha</button>`;
+  if (v.categoria !== "porcentagem") h += `<button class="mini" data-trocar="${esc(v.id)}">${a && a.cliente ? "Trocar cliente do Asaas" : "Escolher cliente do Asaas"}</button>`;
   h += `</div><div class="busca" id="b-${esc(v.id)}" hidden></div></div>`;
   return h;
 }
-
-// ---------------------------------------------------------------- cliques
-$("abas").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { aba = b.dataset.aba; desenhar(); } });
-$("conteudo").addEventListener("click", async (e) => {
+$("listaRes").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.copiar) {
-    const m = R.mensagens.find((x) => x.id === b.dataset.copiar);
-    if (!m) return;
-    try { await navigator.clipboard.writeText(m.texto); } catch (err) {
-      const t = document.createElement("textarea"); t.value = m.texto; document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
-    }
-    b.textContent = "Copiada ✓"; setTimeout(() => (b.textContent = "Copiar mensagem"), 1800);
-  }
-  if (b.dataset.trocar) abrirBusca(b.dataset.trocar);
-  if (b.dataset.escolher) {
-    const [tid, cid] = b.dataset.escolher.split("|"); const v = R.vencidos.find((x) => x.id === tid);
-    b.disabled = true;
-    try {
-      await chamar({ acao: "vincular", task_id: tid, customer_id: cid, nome_asaas: b.dataset.nome, nome_tarefa: v ? v.nome : "" });
-      aviso("aviso", "Cliente ligado. Checando de novo…", "ok"); checar();
-    } catch (err) { aviso("aviso", err.message); b.disabled = false; }
-  }
-  if (b.dataset.procurar) procurar(b.dataset.procurar);
+  if (b.dataset.msg) { const v = S.R.vencidos.find((x) => x.id === b.dataset.msg); irPara("mensagens"); mostrarComposicao({ tarefa: v, cliente: v.asaas.cliente, cobrancas: [v.asaas.cobranca, ...(v.asaas.outras_vencidas || [])] }, v.asaas.cobranca.id); }
+  if (b.dataset.ficha) { irPara("clientes"); abrirFicha({ task_id: b.dataset.ficha }); }
+  if (b.dataset.trocar) abrirTroca(b.dataset.trocar);
+  if (b.dataset.procurar) procurarAsaas(b.dataset.procurar);
+  if (b.dataset.escolher) escolherCliente(b);
 });
-function abrirBusca(id) {
-  const box = $("b-" + id); box.hidden = !box.hidden; if (box.hidden) return;
-  const v = R.vencidos.find((x) => x.id === id);
-  const sug = (v.asaas && v.asaas.casamento && v.asaas.casamento.candidatos) || [];
-  box.innerHTML = `<div class="linha"><input id="q-${esc(id)}" placeholder="Nome do cliente no Asaas" style="flex:1"><button data-procurar="${esc(id)}">Procurar</button></div><div class="res" id="r-${esc(id)}">${sug.length ? '<div class="info" style="margin-top:8px">Parecidos:</div>' + botoes(id, sug) : ""}</div>`;
-  $("q-" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") procurar(id); });
+function abrirTroca(id, alvo) {
+  const box = alvo || $("b-" + id); box.hidden = !box.hidden; if (box.hidden) return;
+  const v = S.R && S.R.vencidos.find((x) => x.id === id);
+  const sug = (v && v.asaas && v.asaas.casamento && v.asaas.casamento.candidatos) || [];
+  box.innerHTML = `<div class="linha"><input id="q-${esc(id)}" placeholder="Nome do cliente no Asaas" style="flex:1"><button class="mini" data-procurar="${esc(id)}">Procurar</button></div><div class="res" id="r-${esc(id)}">${sug.length ? '<div class="info" style="margin-top:8px">Parecidos:</div>' + botoesCliente(id, sug) : ""}</div>`;
+  $("q-" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); procurarAsaas(id); } });
 }
-function botoes(id, lista) { return lista.map((c) => `<button data-escolher="${esc(id)}|${esc(c.id)}" data-nome="${esc(c.nome)}">É este: <b>${esc(c.nome)}</b>${c.email ? ` <span class="info">${esc(c.email)}</span>` : ""}</button>`).join(""); }
-async function procurar(id) {
+const botoesCliente = (id, lista) => lista.map((c) => `<button data-escolher="${esc(id)}|${esc(c.id)}" data-nome="${esc(c.nome)}">É este: <b>${esc(c.nome)}</b>${c.email ? ` <span class="info">${esc(c.email)}</span>` : ""}</button>`).join("");
+async function procurarAsaas(id) {
   const q = $("q-" + id).value, r = $("r-" + id);
   r.innerHTML = '<div class="info" style="margin-top:8px"><span class="carregando"></span>Procurando…</div>';
-  try { const d = await chamar({ acao: "buscar_clientes", q }); r.innerHTML = d.clientes.length ? botoes(id, d.clientes) : '<div class="info" style="margin-top:8px">Nenhum cliente com esse nome no Asaas.</div>'; }
+  try { const d = await chamar({ acao: "buscar_clientes", q }); r.innerHTML = d.clientes.length ? botoesCliente(id, d.clientes) : '<div class="info" style="margin-top:8px">Nenhum cliente com esse nome no Asaas.</div>'; }
   catch (err) { r.innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
 }
+async function escolherCliente(b) {
+  const [tid, cid] = b.dataset.escolher.split("|");
+  const v = S.R && S.R.vencidos.find((x) => x.id === tid);
+  b.disabled = true;
+  try {
+    await chamar({ acao: "vincular", task_id: tid, customer_id: cid, nome_asaas: b.dataset.nome, nome_tarefa: v ? v.nome : (S.fichaAtual?.tarefa?.nome || "") });
+    aviso(`Ligado a ${b.dataset.nome}.`, "ok");
+    if (!$("telaApp").querySelector('[data-pagina="clientes"]').hidden) abrirFicha({ task_id: tid });
+    else { await checar(); }
+  } catch (err) { aviso(err.message); b.disabled = false; }
+}
 
-sb.auth.onAuthStateChange((_e, s) => mostrar(!!s));
+// ====================================================================== atualizar
+const MOTIVO = { inadimplente: "Vencida no Asaas", pago: "Pago no Asaas", porcentagem: "Porcentagem", aguardando: "Remarcada / aguardando", renovacao: "Renovação vencida" };
+function itensDoTipo() {
+  if (!S.R) return [];
+  return S.R.plano.filter((p) => S.tipo === "geral" || (S.tipo === "cobrancas" ? p.grupo === "cobranca" : p.grupo === "contrato"));
+}
+function desenharAtualizar() {
+  document.querySelectorAll("#filtroAtu button").forEach((b) => b.classList.toggle("on", b.dataset.tipo === S.tipo));
+  if (!S.R) return;
+  const itens = itensDoTipo();
+  contador("nAtu", S.R.plano.length);
+  if (!itens.length) { $("listaAtu").innerHTML = `<p class="vazio">Nada para alterar no ClickUp. 🎉</p>` + certosHtml(); return; }
+  const grupo = (g, tit) => {
+    const l = itens.filter((p) => p.grupo === g); if (!l.length) return "";
+    return `<h3>${tit}</h3>` + l.map((p) => {
+      const k = chave(p);
+      const mud = p.campo === "pagamento"
+        ? `Status do Pagamento: ${esc(p.atual.pagamento || "vazio")} → <b class="${p.valor === "INADIMPLENTE" ? "r" : ""}">${esc(p.valor)}</b>` + (p.nova_data ? ` · vencimento ${br(p.atual.vencimento)} → <input type="date" data-data="${esc(k)}" value="${esc(S.datas[k] || p.nova_data)}">` : "")
+        : `Status do Contrato: ${esc(p.atual.contrato || "vazio")} → <b>${esc(p.valor)}</b>`;
+      return `<label class="item"><input type="checkbox" data-k="${esc(k)}" ${S.marcados[k] ? "checked" : ""}><div><b><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nome)}</a></b> <span class="tag ${p.motivo === "inadimplente" ? "t-red" : p.motivo === "aguardando" ? "t-ama" : "t-verde"}">${MOTIVO[p.motivo]}</span><div class="mud">${mud}</div>${p.detalhe ? `<div class="info">${esc(p.detalhe)}</div>` : ""}</div></label>`;
+    }).join("");
+  };
+  const n = itens.filter((p) => S.marcados[chave(p)]).length;
+  $("listaAtu").innerHTML = grupo("cobranca", "Cobranças") + grupo("contrato", "Contratos") + certosHtml() +
+    `<div class="barraAplicar"><button class="pri" id="btnAplicar" ${n && !S.aplicando ? "" : "disabled"}>Aplicar ${n} alteraç${n === 1 ? "ão" : "ões"} no ClickUp</button><button class="mini" id="btnTodos">Marcar todos</button><button class="mini" id="btnNenhum">Desmarcar todos</button></div><div id="resAplic" class="resAplic"></div>`;
+}
+const certosHtml = () => S.R && S.R.certos.length && S.tipo !== "contratos" ? `<h3>Já estão certos</h3><div class="certos">${S.R.certos.map((c) => `${esc(c.nome)} — ${esc(c.motivo)}`).join("<br>")}</div>` : "";
+$("filtroAtu").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.tipo = b.dataset.tipo; desenharAtualizar(); } });
+$("listaAtu").addEventListener("change", (e) => {
+  if (e.target.dataset.k) { S.marcados[e.target.dataset.k] = e.target.checked; desenharAtualizar(); }
+  if (e.target.dataset.data) S.datas[e.target.dataset.data] = e.target.value;
+});
+$("listaAtu").addEventListener("click", async (e) => {
+  if (e.target.id === "btnTodos" || e.target.id === "btnNenhum") { itensDoTipo().forEach((p) => (S.marcados[chave(p)] = e.target.id === "btnTodos")); desenharAtualizar(); }
+  if (e.target.id === "btnAplicar") aplicar();
+});
+async function aplicar() {
+  const itens = itensDoTipo().filter((p) => S.marcados[chave(p)]).map((p) => ({ task_id: p.task_id, nome: p.nome, campo: p.campo, valor: p.valor, nova_data: p.nova_data ? (S.datas[chave(p)] || p.nova_data) : null }));
+  if (!itens.length) return;
+  const cont = (f) => itens.filter(f).length;
+  const ok = await perguntar(`<h2 style="margin-top:0">Alterar o ClickUp?</h2><p>${cont((i) => i.valor === "PAGO")} → <b>PAGO</b> (com novo vencimento)<br>${cont((i) => i.valor === "INADIMPLENTE")} → <b>INADIMPLENTE</b><br>${cont((i) => i.valor === "RENOVAR")} → <b>RENOVAR</b></p><p class="info">${itens.map((i) => esc(nomeCurto(i.nome))).join(", ")}</p><p class="info">Clientes CRÍTICO não são rebaixados e contratos FINALIZADO não são mexidos.</p>`, `Aplicar ${itens.length}`);
+  if (!ok) return;
+  S.aplicando = true; desenharAtualizar();
+  $("resAplic").innerHTML = `<p><span class="carregando"></span>Alterando ${itens.length} tarefa${itens.length === 1 ? "" : "s"} no ClickUp…</p>`;
+  try {
+    const { resultados } = await chamar({ acao: "aplicar", itens });
+    const ic = { ok: "✅", pulado: "⏭️", falhou: "❌" };
+    const html = resultados.map((r) => `<div>${ic[r.status] || "•"} <b>${esc(nomeCurto(r.nome || ""))}</b> — ${esc(r.valor)}${r.nova_data ? " · " + br(r.nova_data) : ""}${r.motivo ? ` <span class="info">(${esc(r.motivo)})</span>` : ""}</div>`).join("");
+    const nok = resultados.filter((r) => r.status === "ok").length;
+    S.aplicando = false;
+    bolha(`Alterações no ClickUp: ${nok} de ${resultados.length} feitas.` + (nok < resultados.length ? " Veja os detalhes em Atualizar." : ""));
+    await checar();
+    $("resAplic").innerHTML = `<h3>Resultado</h3>${html}`;
+  } catch (err) { S.aplicando = false; desenharAtualizar(); aviso(err.message); }
+}
+
+// ====================================================================== mensagens
+const primeiroNome = (nomeAsaas, nomeTarefa) => { const base = (nomeAsaas || "").trim() || nomeCurto(nomeTarefa || ""); const p = base.split(/\s+/)[0] || base; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); };
+const montar = (modelo, nome, data, link, nova) => modelo.split("[NOME DO CLIENTE]").join(nome).split("[DATA DE VENCIMENTO]").join(data).split("[NOVA DATA]").join(nova || "").split("[LINK DE COBRANÇA]").join(link);
+function desenharMensagens() {
+  if (!S.R) return;
+  const inad = S.R.vencidos.filter((v) => v.categoria === "inadimplente" && v.asaas && v.asaas.cobranca);
+  contador("nMsg", inad.length);
+  $("listaMsg").innerHTML = inad.length ? inad.map((v) => {
+    const c = v.asaas.cobranca;
+    const txt = montar(S.cfg.modelo_mensagem, primeiroNome(v.asaas.cliente.nome, v.nome), br(c.vencimento), c.link);
+    return `<div class="card inadimplente msgcard"><h4>${esc(v.nome)}</h4><div class="info">Cobrança de ${br(c.vencimento)} · ${real(c.valor)} · <a href="${esc(c.link)}" target="_blank" rel="noopener">fatura</a></div><textarea>${esc(txt)}</textarea><div class="acoes"><button data-copiar>Copiar mensagem</button></div></div>`;
+  }).join("") : '<p class="vazio">Nenhum inadimplente na última checagem.</p>';
+}
+$("listaMsg").addEventListener("click", (e) => { const b = e.target.closest("[data-copiar]"); if (b) copiar(b.closest(".card").querySelector("textarea").value, b); });
+
+// --- mensagem para um cliente
+$("mcProcurar").addEventListener("click", mcProcurar);
+$("mcBusca").addEventListener("keydown", (e) => { if (e.key === "Enter") mcProcurar(); });
+async function mcProcurar(taskId) {
+  const q = $("mcBusca").value.trim();
+  $("mcRes").innerHTML = '<p class="info"><span class="carregando"></span>Procurando…</p>';
+  try {
+    const d = await chamar(typeof taskId === "string" ? { acao: "ficha", task_id: taskId } : { acao: "ficha", q });
+    if (d.opcoes) { $("mcRes").innerHTML = `<p class="info">Qual deles?</p>` + d.opcoes.map((o) => `<button class="mini" style="display:block;margin-top:6px" data-mctask="${esc(o.id)}">${esc(o.nome)} <span class="info">· ${esc(o.status)}</span></button>`).join(""); return; }
+    if (!d.tarefa) {
+      $("mcRes").innerHTML = d.clientes_asaas.length ? `<p class="info">Não está no ClickUp. Clientes do Asaas com esse nome:</p>` + d.clientes_asaas.map((c) => `<button class="mini" style="display:block;margin-top:6px" data-mccli="${esc(c.id)}" data-nome="${esc(c.nome)}">${esc(c.nome)}</button>`).join("") : '<p class="info">Não achei ninguém com esse nome.</p>';
+      return;
+    }
+    if (!d.cliente) { $("mcRes").innerHTML = `<p class="alerta">${esc(d.tarefa.nome)} ainda não está ligado a um cliente do Asaas. Abra a ficha em Clientes para escolher.</p>`; return; }
+    mostrarComposicao(d);
+  } catch (err) { $("mcRes").innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
+}
+$("mcRes").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mctask) mcProcurar(b.dataset.mctask);
+  if (b.dataset.mccli) {
+    $("mcRes").innerHTML = '<p class="info"><span class="carregando"></span>Buscando cobranças…</p>';
+    try { const d = await chamar({ acao: "cobrancas_cliente", customer_id: b.dataset.mccli }); mostrarComposicao({ tarefa: null, cliente: { id: b.dataset.mccli, nome: b.dataset.nome }, cobrancas: d.cobrancas }); }
+    catch (err) { $("mcRes").innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
+  }
+  if (b.dataset.cob) { S.mc.cob = b.dataset.cob; desenharComposicao(); }
+  if (b.dataset.copiarmc !== undefined) copiar($("mcTexto").value, b);
+});
+function mostrarComposicao(d, cobId) {
+  const cobs = (d.cobrancas || []).filter(Boolean);
+  const abertas = cobs.filter((c) => c.situacao !== "paga");
+  const op = S.mcOpcoes || {}; S.mcOpcoes = null;
+  S.mc = { d, cobs, cob: cobId || (abertas[0] || cobs[0] || {}).id, sem_juros: !!op.sem_juros, nova_data: op.nova_data || "", data_original: "" };
+  $("mcBusca").value = d.tarefa ? d.tarefa.nome : d.cliente.nome;
+  desenharComposicao();
+}
+function desenharComposicao() {
+  const { d, cobs, cob } = S.mc;
+  const c = cobs.find((x) => x.id === cob);
+  let h = `<p class="info" style="margin-top:10px">Cliente no Asaas: <b>${esc(d.cliente.nome)}</b></p>`;
+  if (!cobs.length) { $("mcRes").innerHTML = h + '<p class="alerta">Nenhuma cobrança recente para esse cliente.</p>'; return; }
+  h += `<div class="cobs">${cobs.slice(0, 12).map((x) => `<button class="mini ${x.id === cob ? "on" : ""}" data-cob="${esc(x.id)}">${br(x.vencimento)} · <b>${real(x.valor)}</b> · ${situacaoTexto(x)}${x.descricao ? ` <span class="info">· ${esc(x.descricao.slice(0, 40))}</span>` : ""}</button>`).join("")}</div>`;
+  if (c) {
+    h += `<div class="campos"><label><input type="checkbox" id="mcSJ" ${S.mc.sem_juros ? "checked" : ""} style="width:auto"> Sem juros (nova data)</label>
+      <div ${S.mc.sem_juros ? "" : "hidden"}><label for="mcNova">Nova data</label><input type="date" id="mcNova" value="${esc(S.mc.nova_data)}"></div>
+      <div><label for="mcOrig">Data que aparece na mensagem</label><input type="date" id="mcOrig" value="${esc(S.mc.data_original || c.vencimento)}"></div></div>`;
+    const modelo = S.mc.sem_juros ? S.cfg.modelo_mensagem_sem_juros : S.cfg.modelo_mensagem;
+    const txt = montar(modelo, primeiroNome(d.cliente.nome, d.tarefa && d.tarefa.nome), br(S.mc.data_original || c.vencimento), c.link, S.mc.nova_data ? br(S.mc.nova_data) : "[NOVA DATA]");
+    h += `<textarea id="mcTexto">${esc(txt)}</textarea><div class="acoes"><button class="pri" data-copiarmc>Copiar mensagem</button><a href="${esc(c.link)}" target="_blank" rel="noopener" style="align-self:center">abrir fatura</a></div>`;
+    if (S.mc.sem_juros) h += `<p class="info">Lembrete: a nova data precisa ser alterada também na cobrança, dentro do Asaas.</p>`;
+  }
+  $("mcRes").innerHTML = h;
+  const sj = $("mcSJ"); if (sj) sj.onchange = () => { S.mc.sem_juros = sj.checked; desenharComposicao(); };
+  const nv = $("mcNova"); if (nv) nv.onchange = () => { S.mc.nova_data = nv.value; desenharComposicao(); };
+  const og = $("mcOrig"); if (og) og.onchange = () => { S.mc.data_original = og.value; desenharComposicao(); };
+}
+
+// ====================================================================== clientes (ficha)
+$("formFicha").addEventListener("submit", (e) => { e.preventDefault(); abrirFicha({ q: $("fichaBusca").value.trim() }); });
+async function abrirFicha(p) {
+  $("ficha").innerHTML = '<p class="info"><span class="carregando"></span>Buscando no ClickUp e no Asaas…</p>';
+  try {
+    const d = await chamar({ acao: "ficha", ...p });
+    S.fichaAtual = d;
+    if (d.opcoes) { $("ficha").innerHTML = `<p class="info">Encontrei mais de um. Qual deles?</p>` + d.opcoes.map((o) => `<button style="display:block;margin-top:6px;width:100%;text-align:left" data-ftask="${esc(o.id)}">${esc(o.nome)} <span class="info">· ${esc(o.status)}</span></button>`).join(""); return; }
+    if (!d.tarefa) { $("ficha").innerHTML = '<p class="info">Não achei no ClickUp.</p>' + (d.clientes_asaas.length ? `<p class="info">No Asaas existem: ${d.clientes_asaas.map((c) => esc(c.nome)).join(", ")}. Use 👤 Mensagem p/ cliente para ver as cobranças.</p>` : ""); return; }
+    const t = d.tarefa;
+    let h = `<div class="card"><h2 style="margin:0 0 4px"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.nome)}</a></h2><dl>
+      <dt>Status</dt><dd>${esc(t.status)}</dd><dt>Vencimento</dt><dd>${br(t.vencimento)}</dd>
+      <dt>Pagamento</dt><dd>${esc(t.pagamento || "vazio")}</dd><dt>Porcentagem</dt><dd>${t.porcentagem ? "SIM" : "não"}</dd>
+      <dt>Renovação</dt><dd>${br(t.renovacao)}</dd><dt>Contrato</dt><dd>${esc(t.contrato || "vazio")}</dd>
+      <dt>Asaas</dt><dd>${d.cliente ? `<b>${esc(d.cliente.nome)}</b>` : '<span class="alerta">não ligado</span>'} <button class="mini" data-ftrocar="${esc(t.id)}">${d.cliente ? "Trocar" : "Escolher"}</button></dd></dl>
+      <div class="busca" id="fb-${esc(t.id)}" hidden></div></div>`;
+    if (d.cliente) {
+      h += `<h3>Cobranças no Asaas</h3>` + (d.cobrancas.length ? `<table class="stack"><thead><tr><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Descrição</th><th></th></tr></thead><tbody>${d.cobrancas.map((c) => `<tr><td data-l="Vencimento">${br(c.vencimento)}</td><td class="n" data-l="Valor">${real(c.valor)}</td><td data-l="Situação"><span class="tag ${c.situacao === "paga" ? "t-verde" : c.situacao === "vencida" ? "t-red" : "t-ama"}">${esc(situacaoTexto(c))}</span></td><td data-l="Descrição">${esc(c.descricao)}</td><td data-l=""><a href="${esc(c.link)}" target="_blank" rel="noopener">fatura</a>${c.situacao !== "paga" ? ` · <button class="mini" data-fmsg="${esc(c.id)}">✉️ Mensagem</button>` : ""}</td></tr>`).join("")}</tbody></table>` : '<p class="vazio">Nenhuma cobrança nos últimos meses.</p>');
+    }
+    $("ficha").innerHTML = h;
+  } catch (err) { $("ficha").innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
+}
+$("ficha").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ftask) abrirFicha({ task_id: b.dataset.ftask });
+  if (b.dataset.fmsg) { const d = S.fichaAtual; irPara("mensagens"); mostrarComposicao(d, b.dataset.fmsg); }
+  if (b.dataset.ftrocar) abrirTroca(b.dataset.ftrocar, $("fb-" + b.dataset.ftrocar));
+  if (b.dataset.procurar) procurarAsaas(b.dataset.procurar);
+  if (b.dataset.escolher) escolherCliente(b);
+});
+
+// ====================================================================== config
+async function carregarConfig() {
+  $("cfgModelo").value = S.cfg.modelo_mensagem; $("cfgModeloSJ").value = S.cfg.modelo_mensagem_sem_juros;
+  $("cfgVinc").innerHTML = $("cfgHist").innerHTML = '<p class="info"><span class="carregando"></span>Carregando…</p>';
+  try {
+    const d = await chamar({ acao: "config" });
+    Object.assign(S.cfg, d.config); try { localStorage.setItem("modelos", JSON.stringify(S.cfg)); } catch (e) {}
+    $("cfgModelo").value = S.cfg.modelo_mensagem; $("cfgModeloSJ").value = S.cfg.modelo_mensagem_sem_juros;
+    $("cfgVinc").innerHTML = d.vinculos.length ? `<table class="stack"><thead><tr><th>ClickUp</th><th>Asaas</th><th>Como</th><th></th></tr></thead><tbody>${d.vinculos.map((v) => `<tr><td data-l="ClickUp">${esc(v.nome_tarefa)}</td><td data-l="Asaas">${esc(v.nome_asaas)}</td><td data-l="Como">${v.fonte === "auto" ? "automático" : "manual"}</td><td data-l=""><button class="mini" data-desv="${esc(v.task_id)}">Desfazer</button></td></tr>`).join("")}</tbody></table>` : '<p class="vazio">Nenhum ainda.</p>';
+    $("cfgHist").innerHTML = d.historico.length ? `<table class="stack"><thead><tr><th>Quando</th><th>Cliente</th><th>Alteração</th><th>Resultado</th></tr></thead><tbody>${d.historico.map((h) => `<tr><td data-l="Quando">${new Date(h.quando).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td><td data-l="Cliente">${esc(nomeCurto(h.nome || ""))}</td><td data-l="Alteração">${esc(h.valor)}${h.nova_data ? " · " + br(h.nova_data) : ""}${h.antes ? ` <span class="info">(antes: ${esc(h.antes.pagamento || h.antes.contrato || "vazio")}${h.antes.vencimento ? ", " + br(h.antes.vencimento) : ""})</span>` : ""}</td><td data-l="Resultado">${h.status === "ok" ? "✅" : h.status === "pulado" ? "⏭️" : "❌"} ${esc(h.motivo || "")}</td></tr>`).join("")}</tbody></table>` : '<p class="vazio">Nenhuma alteração feita pelo app ainda.</p>';
+  } catch (err) { $("cfgVinc").innerHTML = $("cfgHist").innerHTML = `<div class="msg erro">${esc(err.message)}</div>`; }
+}
+$("cfgSalvar").addEventListener("click", async (e) => {
+  const cfg = { modelo_mensagem: $("cfgModelo").value, modelo_mensagem_sem_juros: $("cfgModeloSJ").value };
+  try { await chamar({ acao: "salvar_config", config: cfg }); Object.assign(S.cfg, cfg); try { localStorage.setItem("modelos", JSON.stringify(S.cfg)); } catch (x) {} desenharMensagens(); copiarOk(e.target, "Salvo ✓"); }
+  catch (err) { aviso(err.message); }
+});
+$("cfgPadrao").addEventListener("click", () => { $("cfgModelo").value = PADRAO.modelo_mensagem; $("cfgModeloSJ").value = PADRAO.modelo_mensagem_sem_juros; });
+function copiarOk(b, t) { const o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1500); }
+$("cfgVinc").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-desv]"); if (!b) return;
+  if (!(await perguntar("<p>Desfazer esta ligação? Na próxima checagem o app tenta ligar de novo pelo nome.</p>", "Desfazer"))) return;
+  try { await chamar({ acao: "desvincular", task_id: b.dataset.desv }); carregarConfig(); } catch (err) { aviso(err.message); }
+});
+
+sb.auth.onAuthStateChange((_e, s) => { if (!!s === $("telaApp").hidden) mostrar(!!s); });
 iniciar();
 }
 </script>
