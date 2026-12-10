@@ -575,8 +575,13 @@ async function cmdAtualizacao(tipo) {
       if (conf.length) t += `⚠️ Conferir pessoalmente: ${nomes(conf)}\n`;
       if (R.certos.length) t += `✔️ Já estavam certos: ${nomes(R.certos)}\n`;
     }
-    if (tipo !== "cobrancas") t += `📄 Contratos para RENOVAR: ${nomes(g("renovacao"))}\n`;
-    t += itens.length ? `\n${itens.length} alteraç${itens.length === 1 ? "ão" : "ões"} para você revisar.<div class="acoes"><button class="pri" data-ir="atualizar">Revisar e aplicar</button><button data-ir="resultados">Ver detalhes</button></div>` : "\nNada para alterar no ClickUp. 🎉";
+    if (tipo !== "cobrancas") {
+      t += `📄 Passar para RENOVAR agora: ${nomes(g("renovacao"))}\n`;
+      const ja = R.ja_renovar || [];
+      if (ja.length) t += `📌 Já estão como RENOVAR (${ja.length}): ${nomes(ja)}\n`;
+    }
+    if (tipo === "contratos" && !itens.length && (R.ja_renovar || []).length) t += "\nTodos os contratos vencidos já estão marcados como RENOVAR. Nada para alterar no ClickUp.";
+    else t += itens.length ? `\n${itens.length} alteraç${itens.length === 1 ? "ão" : "ões"} para você revisar.<div class="acoes"><button class="pri" data-ir="atualizar">Revisar e aplicar</button><button data-ir="resultados">Ver detalhes</button></div>` : "\nNada para alterar no ClickUp. 🎉";
     return t;
   });
 }
@@ -699,7 +704,7 @@ function contador(k, n) { document.querySelectorAll(`[data-n="${k}"]`).forEach((
 function desenharResultados() {
   const R = S.R; if (!R) return;
   const n = (c) => R.vencidos.filter((v) => v.categoria === c).length;
-  const grupos = [["inadimplente", n("inadimplente"), "inadimplentes"], ["conferir", n("aguardando") + n("nao_encontrado") + n("sem_cliente"), "para conferir"], ["pago", n("pago"), "pagos"], ["porcentagem", n("porcentagem"), "porcentagem"], ["hoje", R.hoje_vencem.length, "vencem hoje"], ["contratos", R.contratos.length, "contratos p/ renovar"], ["semdata", R.sem_data.length, "sem data"]];
+  const grupos = [["inadimplente", n("inadimplente"), "inadimplentes"], ["conferir", n("aguardando") + n("nao_encontrado") + n("sem_cliente"), "para conferir"], ["pago", n("pago"), "pagos"], ["porcentagem", n("porcentagem"), "porcentagem"], ["hoje", R.hoje_vencem.length, "vencem hoje"], ["contratos", R.contratos.length + (R.ja_renovar || []).length, "contratos p/ renovar"], ["semdata", R.sem_data.length, "sem data"]];
   $("resumo").innerHTML = grupos.map(([k, v, t]) => `<button data-f="${k}" class="${S.filtroRes === k ? "on" : ""}"><b>${v}</b><span>${t}</span></button>`).join("");
   contador("res", n("inadimplente"));
   const f = S.filtroRes;
@@ -707,7 +712,11 @@ function desenharResultados() {
   const venc = R.vencidos.filter((v) => !f || v.categoria === f || (f === "conferir" && ["aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria)));
   if (!f || !["hoje", "contratos", "semdata"].includes(f)) html += venc.length ? venc.map(cartao).join("") : (f ? '<p class="vazio">Nenhum.</p>' : '<p class="vazio">Nenhuma cobrança vencida. 🎉</p>');
   if (!f || f === "hoje") html += (f ? "" : "<h3>Vencem hoje</h3>") + (R.hoje_vencem.length ? R.hoje_vencem.map((t) => simples(t, t.porcentagem ? "Porcentagem: não precisa do Asaas" : (t.asaas?.cobranca ? `Asaas: ${situacaoTexto(t.asaas.cobranca)} · ${real(t.asaas.cobranca.valor)} · <a href="${esc(t.asaas.cobranca.link)}" target="_blank" rel="noopener">fatura</a>` : "Asaas: sem cobrança encontrada"))).join("") : '<p class="vazio">Ninguém.</p>');
-  if (!f || f === "contratos") html += (f ? "" : "<h3>Contratos com renovação vencida</h3>") + (R.contratos.length ? R.contratos.map((t) => simples(t, `Renovação ${br(t.renovacao)} · Status do Contrato: <b>${esc(t.contrato || "vazio")}</b>`)).join("") : '<p class="vazio">Nenhum.</p>');
+  if (!f || f === "contratos") {
+    html += (f ? "<h3>Para passar a RENOVAR</h3>" : "<h3>Contratos com renovação vencida</h3>") + (R.contratos.length ? R.contratos.map((t) => simples(t, `Renovação ${br(t.renovacao)} · Status do Contrato: <b>${esc(t.contrato || "vazio")}</b>`)).join("") : '<p class="vazio">Nenhum para alterar.</p>');
+    const ja = R.ja_renovar || [];
+    if (ja.length) html += `<h3>Já marcados como RENOVAR (${ja.length})</h3>` + ja.map((t) => simples(t, `Renovação ${br(t.renovacao)} · Pagamento: <b>${esc(t.pagamento || "vazio")}</b>`)).join("");
+  }
   if (f === "semdata") html += R.sem_data.length ? R.sem_data.map((t) => simples(t, "Sem data de vencimento no ClickUp")).join("") : '<p class="vazio">Nenhum.</p>';
   $("listaRes").innerHTML = html;
 }
