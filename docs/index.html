@@ -10,8 +10,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
+<script>try{const t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-tema",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;800&family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOZ: ferramenta do dia a dia da equipe, acolhedora e direta
    IDEIA: a mesa de cobrança da KAES: capa com a saúde da carteira, atalhos em cartões, conversa logo abaixo
@@ -19,6 +20,7 @@
    CORES: azul-marinho KAES em faixa, dourado para ação e destaque, branco; vermelho e verde só para devendo/pago
    TIPO: Red Hat Display + Red Hat Text */
 :root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#0a1322);--card:light-dark(#fff,#111d33);--ink:light-dark(#0e1a2f,#e8edf6);--mut:light-dark(#5a6680,#9aa7bf);--line:light-dark(#dfe5ef,#24334f);--marinho:light-dark(#0b2545,#081a33);--acc:light-dark(#c9a227,#e0b84a);--ouro:#d4af37;--ok:light-dark(#1d7a4f,#4fd18f);--red:light-dark(#c4302b,#ff6b63);--ama:light-dark(#9a6200,#ffc04d);--azul:light-dark(#0868c9,#6fb0ff);--suave:light-dark(#eef2f9,#0e192c)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=escuro]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,h4,.disp{font-family:"Red Hat Display","Red Hat Text",sans-serif;letter-spacing:-.01em}
@@ -26,16 +28,31 @@ h1,h2,h3,h4,.disp{font-family:"Red Hat Display","Red Hat Text",sans-serif;letter
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(3vw,14px)}
 .top{background:linear-gradient(90deg,#0872d8,#3f7fa8 45%,#b39616) top/100% 3px no-repeat,var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:62px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;background:none;border:0;padding:0;min-height:0;cursor:pointer;color:var(--ink);text-align:left}
-.brand img.ks{height:32px;width:auto;flex:none;display:block}
-.brand b{display:block;font:800 19px/1.1 "Red Hat Display",sans-serif}.brand small{display:block;font-size:12px;color:var(--mut);font-weight:500}
-.nav{display:flex;gap:2px}
-.nav button{background:none;border:0;color:var(--mut);font-weight:600;padding:8px 10px;font-size:14.5px;border-radius:10px;min-height:42px;white-space:nowrap}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:72px;max-width:1240px}
+.brand{display:flex;align-items:center;gap:12px;padding-right:22px;border-right:1px solid var(--line);background:none;border:0;padding:0;min-height:0;cursor:pointer;color:var(--ink);text-align:left}
+.brand img.ks{height:38px;width:auto;flex:none;display:block}
+.marca-nome{font-family:Poppins,"Red Hat Display",sans-serif;font-size:21px;line-height:1;white-space:nowrap;letter-spacing:-.01em}
+.marca-nome b{font-weight:800}.marca-nome i{font-style:normal;font-weight:400;color:light-dark(#5a6680,#c9d4ea)}
+#quando{display:none}
+.nav{display:flex;gap:4px;flex:1;justify-content:center}
+.nav button{background:none;border:0;color:var(--mut);font-weight:600;padding:8px 12px;font-size:14.5px;border-radius:10px;min-height:42px;white-space:nowrap}
 .nav button:hover{color:var(--ink)}
 .nav button[aria-current=page]{background:light-dark(#e8f1fc,#13284a);color:light-dark(#0868c9,#fff)}
 .n{display:inline-block;min-width:19px;padding:0 6px;border-radius:999px;background:var(--acc);color:#0b2545;font-size:11.5px;font-weight:700;margin-left:4px;text-align:center;line-height:18px}
-.quem{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);font-weight:600}
+.quem{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;margin-left:auto}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0872d8,#b39616);color:#fff;display:grid;place-items:center;font:800 15px "Red Hat Display",sans-serif;flex:none}
+.avatar:empty{display:none}
+button.avatar{border:0;padding:0;min-height:0;cursor:pointer;transition:box-shadow .15s}
+button.avatar:hover,button.avatar[aria-expanded=true]{box-shadow:0 0 0 3px light-dark(#e8f1fc,#13284a),0 0 0 5px var(--ouro)}
+.menu-usuario{position:relative}
+button.tema{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);display:grid;place-items:center;flex:none}
+button.tema:hover{color:var(--ink);border-color:var(--ouro)}button.tema svg{width:19px;height:19px}
+.menu{position:absolute;right:0;top:calc(100% + 10px);min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);padding:6px;z-index:30;white-space:normal}
+.menu-cab{padding:10px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu-cab b{display:block;color:var(--ink);font-size:15px}.menu-cab span{display:block;font-size:12.5px;color:var(--mut);font-weight:500;word-break:break-all}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;min-height:40px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.menu button:hover{background:var(--suave)}
+@media(max-width:900px){.brand{border-right:0;padding-right:0}.marca-nome{font-size:19px}}
 button.sair{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid light-dark(#0b2545,#c9d4ea);background:transparent;color:light-dark(#0b2545,#e8edf6);font-weight:700}
 button.sair:hover{background:#0b2545;color:#fff}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -140,9 +157,15 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 <div id="telaApp" hidden>
 <header class="top">
   <div class="wrap">
-    <button class="brand" data-aba="inicio" aria-label="Início"><img src="logo-ks.png" alt="" class="ks"><span><b>KAES Cobranças</b><small id="quando">Ainda não checado hoje</small></span></button>
+    <button class="brand" data-aba="inicio" aria-label="Início"><img src="logo-ks.png" alt="" class="ks"><span class="marca-nome"><b>KAES</b> <i>Cobranças</i></span><small id="quando">Ainda não checado hoje</small></button>
     <nav class="nav" id="abas"><button data-aba="inicio" aria-current="page">Início</button><button data-aba="chat">Chat<span class="n" data-n="chat" hidden></span></button><button data-aba="resultados">Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar">Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens">Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes">Clientes</button><button data-aba="config">Ajustes</button></nav>
-    <div class="quem"><span id="quemNome"></span><button class="sair" id="btnSair">Sair</button></div>
+    <div class="quem"><button class="tema" id="btnTema" aria-label="Alternar entre modo claro e escuro"></button><span id="quemNome" hidden></span><div class="menu-usuario"><button class="avatar" id="avatar" aria-haspopup="true" aria-expanded="false" aria-label="Menu do usuário"></button>
+      <div class="menu" id="menuUsuario" hidden>
+        <div class="menu-cab"><b id="menuNome"></b><span id="menuEmail"></span></div>
+        <button data-menu="nome">✏️ Mudar meu nome</button>
+        <button data-menu="ajustes">⚙️ Ajustes e histórico</button>
+        <button data-menu="sair">↩️ Sair</button>
+      </div></div><button class="sair" id="btnSair">Sair</button></div>
   </div>
 </header>
 <nav class="bnav" aria-label="Navegação"><div class="in"><button data-aba="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Início</button><button data-aba="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>Chat<span class="n" data-n="chat" hidden></span></button><button data-aba="resultados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resultados<span class="n" data-n="res" hidden></span></button><button data-aba="atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>Atualizar<span class="n" data-n="atu" hidden></span></button><button data-aba="mensagens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg>Mensagens<span class="n" data-n="msg" hidden></span></button><button data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Clientes</button><button data-aba="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Ajustes</button></div></nav>
@@ -307,7 +330,14 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
 
 <!-- ============================== CONFIG -->
 <section data-pagina="config" hidden>
-  <h2>Seu nome</h2>
+  <h2>Aparência</h2>
+  <p class="info">Escolha como o app aparece neste aparelho.</p>
+  <div class="stgrid" id="cfgTema">
+    <label class="st"><input type="radio" name="tema" value="auto">Automático (segue o aparelho)</label>
+    <label class="st"><input type="radio" name="tema" value="claro">☀️ Claro</label>
+    <label class="st"><input type="radio" name="tema" value="escuro">🌙 Escuro</label>
+  </div>
+  <h2 style="margin-top:28px">Seu nome</h2>
   <p class="info">Como o app deve te chamar neste aparelho.</p>
   <div class="linha"><input id="cfgNome" style="flex:1;max-width:320px" placeholder="Ex.: Junior"><button id="cfgNomeSalvar">Salvar</button></div>
   <h2 style="margin-top:28px">Status que entram na checagem</h2>
@@ -409,6 +439,8 @@ function saudacao() { const h = new Date().getHours(); return h < 5 ? "Acordado 
 function desenharCapa() {
   const nome = meuNome();
   $("quemNome").textContent = nome ? "Olá, " + nome : "";
+  $("avatar").textContent = nome ? nome.charAt(0).toUpperCase() : ""; $("avatar").title = nome;
+  $("menuNome").textContent = nome || "Você"; $("menuEmail").textContent = S.email || "";
   $("anoRod").textContent = new Date().getFullYear();
   if (S.R) $("rodChecagem").textContent = "Última checagem: " + new Date(S.R.feito_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
   $("capaTitulo").textContent = `${saudacao()}${nome ? ", " + nome : ""}${saudacao() === "Acordado até tarde" ? "?" : "!"}`;
@@ -454,6 +486,33 @@ $("btnCriar").addEventListener("click", async () => {
   const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
   if (error) return avisoLogin(error.message);
   avisoLogin("Conta criada! Abra o e-mail de confirmação e depois volte aqui para entrar.", "ok");
+});
+const ICO_SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', ICO_LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+const MQ_ESCURO = window.matchMedia("(prefers-color-scheme: dark)");
+function temaSalvo() { try { return localStorage.getItem("tema") || "auto"; } catch (e) { return "auto"; } }
+function temaEfetivo() { const t = temaSalvo(); return t === "auto" ? (MQ_ESCURO.matches ? "escuro" : "claro") : t; }
+function aplicarTema(t) {
+  try { localStorage.setItem("tema", t); } catch (e) {}
+  if (t === "auto") document.documentElement.removeAttribute("data-tema"); else document.documentElement.setAttribute("data-tema", t);
+  const ef = temaEfetivo();
+  $("btnTema").innerHTML = ef === "escuro" ? ICO_SOL : ICO_LUA;
+  $("btnTema").title = ef === "escuro" ? "Mudar para o modo claro" : "Mudar para o modo escuro";
+  document.querySelectorAll('#cfgTema input').forEach((i) => (i.checked = i.value === t));
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", ef === "escuro" ? "#0a1322" : "#0b2545");
+}
+$("btnTema").addEventListener("click", () => aplicarTema(temaEfetivo() === "escuro" ? "claro" : "escuro"));
+$("cfgTema").addEventListener("change", (e) => { if (e.target.name === "tema") aplicarTema(e.target.value); });
+MQ_ESCURO.addEventListener("change", () => { if (temaSalvo() === "auto") aplicarTema("auto"); });
+aplicarTema(temaSalvo());
+function fecharMenu() { $("menuUsuario").hidden = true; $("avatar").setAttribute("aria-expanded", "false"); }
+$("avatar").addEventListener("click", (e) => { e.stopPropagation(); const abrir = $("menuUsuario").hidden; $("menuUsuario").hidden = !abrir; $("avatar").setAttribute("aria-expanded", String(abrir)); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu-usuario")) fecharMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+$("menuUsuario").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-menu]"); if (!b) return; fecharMenu();
+  if (b.dataset.menu === "sair") { await sb.auth.signOut(); mostrar(false); return; }
+  irPara("config");
+  if (b.dataset.menu === "nome") setTimeout(() => { $("cfgNome").scrollIntoView({ block: "center" }); $("cfgNome").focus(); }, 60);
 });
 $("btnSair").addEventListener("click", async () => { await sb.auth.signOut(); mostrar(false); });
 
