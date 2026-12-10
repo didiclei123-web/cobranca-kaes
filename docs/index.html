@@ -100,7 +100,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .bolha .acoes button{font-size:14px;min-height:36px;padding:5px 11px}
 </style>
   <form class="comando" id="formCmd">
-    <input id="cmd" placeholder='Ex.: "procura o Leydson", "mensagem pro Francisco sem juros"' autocomplete="off">
+    <input id="cmd" placeholder='Ex.: "procura o João", "mensagem pro João sem juros"' autocomplete="off">
     <button class="pri" type="submit">Enviar</button>
   </form>
   <div class="atalhos">
@@ -378,8 +378,8 @@ function interpretar(texto) {
 const AJUDA = `Eu entendo coisas como:
 • "atualização geral" · "checa as cobranças vencidas" · "contratos vencidos"
 • "confere no Asaas" · "quem tá devendo?"
-• "gera as mensagens" · "mensagem pro Francisco" · "mensagem pro Anderlanio sem juros, nova data 15/12"
-• "procura o Leydson" · "como tá o Pablo?"`;
+• "gera as mensagens" · "mensagem pra Maria" · "mensagem pro João sem juros, nova data 15/12"
+• "procura o João" · "como tá a Maria?"`;
 function executar(acao, r = {}) {
   aviso("");
   if (acao === "geral" || acao === "cobrancas" || acao === "contratos") return cmdAtualizacao(acao);
