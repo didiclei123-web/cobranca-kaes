@@ -177,7 +177,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
       <div class="caixa-base"><span class="dica">Ex.: “quem tá devendo?” · “mensagem pro João sem juros”</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     </form>
     <div class="sugestoes">
-      <button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir no Asaas</button><button data-cmd="mensagens">✉️ Gerar mensagens</button><button data-cmd="procurar">🔍 Procurar cliente</button><button data-cmd="contratos">📄 Contratos vencidos</button>
+      <button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="procurar">🔍 Procurar cliente</button><button data-cmd="contratos">📄 Status dos contratos</button>
     </div>
   </div>
 </section>
@@ -188,8 +188,9 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 <section data-pagina="inicio">
 <style>
 .comando{display:flex;gap:8px;margin-bottom:12px}.comando input{flex:1}
-.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:16px}
-.atalhos button{text-align:left;padding:14px;min-height:78px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border-radius:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-bottom:16px}
+@media(max-width:900px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.atalhos button{text-align:left;padding:14px;min-height:96px;height:100%;justify-content:flex-start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border-radius:14px;transition:border-color .15s,box-shadow .15s,transform .15s}
 .atalhos button:hover{border-color:light-dark(#0b2545,#86aaff);box-shadow:0 6px 18px -10px rgba(11,37,69,.45);transform:translateY(-1px)}
 .atalhos-tit{font:700 18px "Red Hat Display",sans-serif;margin:22px 0 10px}
 .painel-cab{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:26px 0 12px}
@@ -218,15 +219,14 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 </style>
   <h2 class="atalhos-tit">O que vamos fazer?</h2>
   <div class="atalhos">
-    <button class="destaque" data-cmd="geral"><b>🗂️ Atualização Geral</b><span>Cobranças vencidas + contratos vencidos</span></button>
-    <button data-cmd="cobrancas"><b>⏰ Checar cobranças vencidas</b><span>Confere no Asaas e prepara PAGO / INADIMPLENTE</span></button>
-    <button data-cmd="contratos"><b>📄 Checar contratos vencidos</b><span>Data de Renovação passou → RENOVAR</span></button>
-    <button data-cmd="conferir"><b>🔎 Conferir no Asaas</b><span>Relatório de quem pagou e quem deve</span></button>
-    <button data-cmd="mensagens"><b>✉️ Gerar mensagens</b><span>Para todos os inadimplentes</span></button>
-    <button data-cmd="mensagem_cliente"><b>👤 Mensagem p/ cliente</b><span>Escolha a cobrança, com ou sem juros</span></button>
-    <button data-cmd="relatorio_status"><b>📊 Relatório de status</b><span>Quantas tarefas em cada status do ClickUp</span></button>
-    <button data-cmd="relatorio_contratos"><b>📑 Relatório de contratos</b><span>Quem está com o contrato em RENOVAR</span></button>
     <button data-cmd="procurar"><b>🔍 Procurar cliente</b><span>Ficha do ClickUp + cobranças do Asaas</span></button>
+    <button data-cmd="conferir"><b>🔎 Conferir pagamentos via Asaas</b><span>Quem pagou e quem está devendo</span></button>
+    <button data-cmd="relatorio_status"><b>📊 Relatório de status</b><span>Quantas tarefas em cada status do ClickUp</span></button>
+    <button data-cmd="relatorio_contratos"><b>📑 Relatório de contratos</b><span>Datas de renovação e contratos vencidos</span></button>
+    <button class="destaque" data-cmd="geral"><b>🗂️ Atualização Geral</b><span>Cobranças vencidas + status dos contratos</span></button>
+    <button data-cmd="cobrancas"><b>⏰ Atualizar cobranças vencidas</b><span>Confere no Asaas e prepara PAGO / INADIMPLENTE</span></button>
+    <button data-cmd="contratos"><b>📄 Atualizar Status dos Contratos</b><span>Contrato vencido → RENOVAR e status “Para renovar”</span></button>
+    <button data-cmd="mensagens"><b>✉️ Gerar mensagens de cobrança</b><span>Para todos os inadimplentes</span></button>
   </div>
   <div class="painel-cab"><div><h2 class="atalhos-tit" style="margin:0">Como está a carteira</h2><p class="info" id="capaTexto" style="margin:2px 0 0">Faça a primeira checagem do dia para ver os nomes.</p></div>
     <div class="emdia" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="gAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0872d8"/><stop offset=".55" stop-color="#7f9a6a"/><stop offset="1" stop-color="#c9a227"/></linearGradient></defs><circle cx="60" cy="60" r="48" fill="none" stroke="var(--suave)" stroke-width="16"/><circle id="anelArco" cx="60" cy="60" r="48" fill="none" stroke="url(#gAnel)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)" style="transition:stroke-dasharray .8s ease"/></svg><div><b id="anelPct">–</b><span id="anelTxt">Em dia</span></div></div>
@@ -245,6 +245,10 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .chat{display:flex;flex-direction:column;min-height:calc(100vh - 200px)}
 .chat-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .chat-topo h2{margin:0}
+.titulo-aba{display:flex;align-items:center;gap:12px}.titulo-aba h2{margin:0;font-size:22px}
+.topo-aba{margin:2px 0 16px}
+.btn-voltar{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;flex:none;transition:border-color .15s,transform .15s}
+.btn-voltar:hover{border-color:var(--ouro);transform:translateX(-2px)}.btn-voltar svg{width:20px;height:20px}
 .chat .conversa{flex:1;padding-bottom:12px}
 .chat .bolha{scroll-margin-bottom:160px}
 .rel{margin-top:8px;display:flex;flex-direction:column;gap:2px;white-space:normal}
@@ -263,10 +267,10 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 @media(max-width:900px){.chat-form{bottom:calc(56px + env(safe-area-inset-bottom,0px))}}
 </style>
   <div class="chat">
-    <div class="chat-topo"><h2>Chat</h2><button class="mini" id="btnLimparChat">Limpar conversa</button></div>
+    <div class="chat-topo"><div class="titulo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Chat</h2></div><button class="mini" id="btnLimparChat">Limpar conversa</button></div>
     <div class="conversa" id="conversa"></div>
     <div class="chat-vazio" id="chatVazio"><p>As respostas aparecem aqui. Escreva abaixo ou toque numa sugestão.</p>
-      <div class="sugestoes"><button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir no Asaas</button><button data-cmd="mensagens">✉️ Gerar mensagens</button><button data-cmd="relatorio_status">📊 Relatório de status</button><button data-cmd="relatorio_contratos">📑 Relatório de contratos</button><button data-cmd="ajuda">💡 O que posso pedir?</button></div></div>
+      <div class="sugestoes"><button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="relatorio_status">📊 Relatório de status</button><button data-cmd="relatorio_contratos">📑 Relatório de contratos</button><button data-cmd="ajuda">💡 O que posso pedir?</button></div></div>
     <form class="chat-form" id="formChat">
       <div class="caixa"><textarea id="cmdChat" rows="1" placeholder="Escreva aqui…" aria-label="Mensagem"></textarea>
       <div class="caixa-base"><span class="dica">Enter envia · Shift+Enter pula linha</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
@@ -276,6 +280,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 
 <!-- ============================== RESULTADOS -->
 <section data-pagina="resultados" hidden>
+  <div class="titulo-aba topo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Resultados</h2></div>
 <style>
 .resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:4px 0 14px}
 .resumo button{display:block;text-align:left;border-radius:12px;padding:10px 12px;min-height:0}
@@ -290,6 +295,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 
 <!-- ============================== ATUALIZAR -->
 <section data-pagina="atualizar" hidden>
+  <div class="titulo-aba topo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Atualizar ClickUp</h2></div>
 <style>
 .filtro{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .filtro button{border-radius:999px;min-height:38px;padding:6px 14px;font-size:14px}.filtro button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -309,6 +315,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 
 <!-- ============================== MENSAGENS -->
 <section data-pagina="mensagens" hidden>
+  <div class="titulo-aba topo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Mensagens</h2></div>
 <style>
 .msgcard textarea{min-height:240px;margin-top:8px}
 .compor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
@@ -327,6 +334,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 
 <!-- ============================== CLIENTES -->
 <section data-pagina="clientes" hidden>
+  <div class="titulo-aba topo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Clientes</h2></div>
 <style>
 .ficha dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0;font-size:15px}
 .ficha dt{color:var(--mut)}.ficha dd{margin:0}
@@ -340,6 +348,7 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
 
 <!-- ============================== CONFIG -->
 <section data-pagina="config" hidden>
+  <div class="titulo-aba topo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Ajustes</h2></div>
   <h2>Aparência</h2>
   <p class="info">Escolha como o app aparece neste aparelho.</p>
   <div class="stgrid" id="cfgTema">
@@ -370,7 +379,7 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
 <footer class="rodape">
   <div class="wrap">
     <div class="sobre"><div class="marca"><img src="logo-kaes.png" alt="KAES Marketing Co." class="logo-full"></div><p>Cobranças e contratos da KAES em um só lugar: ClickUp e Asaas conferidos juntos, com tudo confirmado por você antes de mudar.</p></div>
-    <div><h4>Atalhos</h4><ul><li><button data-cmd-rod="geral">Atualização Geral</button></li><li><button data-cmd-rod="conferir">Conferir no Asaas</button></li><li><button data-cmd-rod="mensagens">Gerar mensagens</button></li><li><button data-cmd-rod="procurar">Procurar cliente</button></li><li><button data-cmd-rod="relatorio_status">Relatório de status</button></li><li><button data-cmd-rod="relatorio_contratos">Relatório de contratos</button></li></ul></div>
+    <div><h4>Atalhos</h4><ul><li><button data-cmd-rod="geral">Atualização Geral</button></li><li><button data-cmd-rod="conferir">Conferir pagamentos via Asaas</button></li><li><button data-cmd-rod="mensagens">Gerar mensagens de cobrança</button></li><li><button data-cmd-rod="procurar">Procurar cliente</button></li><li><button data-cmd-rod="relatorio_status">Relatório de status</button></li><li><button data-cmd-rod="relatorio_contratos">Relatório de contratos</button></li></ul></div>
     <div><h4>Ir para</h4><ul><li><button data-ir-aba="resultados">Resultados</button></li><li><button data-ir-aba="atualizar">Atualizar ClickUp</button></li><li><button data-ir-aba="mensagens">Mensagens</button></li><li><button data-ir-aba="config">Ajustes e histórico</button></li></ul></div>
     <div class="base"><span>© <span id="anoRod"></span> KAES Marketing Company · uso interno da equipe</span><span id="rodChecagem">Dados lidos do ClickUp e do Asaas</span></div>
   </div>
@@ -412,7 +421,7 @@ function irPara(aba) {
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
-  const b = e.target.closest(".nav [data-aba], .bnav [data-aba], .brand[data-aba]");
+  const b = e.target.closest(".nav [data-aba], .bnav [data-aba], .brand[data-aba], .btn-voltar[data-aba]");
   if (b) { aviso(""); irPara(b.dataset.aba); return; }
   const f = e.target.closest("[data-ficha-id]");
   if (f) { irPara("clientes"); abrirFicha({ task_id: f.dataset.fichaId }); return; }
@@ -570,7 +579,7 @@ const nomeCurto = (n) => n.split(/\s+-\s+|\s*\/\s*|\(/)[0].replace(/\[[^\]]*\]\s
 const nomes = (lista) => lista.length ? lista.map((x) => esc(nomeCurto(x.nome || x))).join(", ") : "ninguém";
 
 async function cmdAtualizacao(tipo) {
-  const TIT = { geral: "Atualização Geral", cobrancas: "Checar cobranças vencidas", contratos: "Checar contratos vencidos" };
+  const TIT = { geral: "Atualização Geral", cobrancas: "Atualizar cobranças vencidas", contratos: "Atualizar Status dos Contratos" };
   if (!S.eco) bolha(esc(TIT[tipo]), true);
   await trabalhar("Lendo ClickUp e Asaas", async () => {
     const R = await checar();
@@ -586,17 +595,17 @@ async function cmdAtualizacao(tipo) {
       if (R.certos.length) t += `✔️ Já estavam certos: ${nomes(R.certos)}\n`;
     }
     if (tipo !== "cobrancas") {
-      t += `📄 Passar para RENOVAR agora: ${nomes(g("renovacao"))}\n`;
+      t += `📄 Contrato vencido → RENOVAR / “Para renovar”: ${nomes(g("renovacao"))}\n`;
       const ja = R.ja_renovar || [];
       if (ja.length) t += `📌 Já estão como RENOVAR (${ja.length}): ${nomes(ja)}\n`;
     }
-    if (tipo === "contratos" && !itens.length && (R.ja_renovar || []).length) t += "\nTodos os contratos vencidos já estão marcados como RENOVAR. Nada para alterar no ClickUp.";
+    if (tipo === "contratos" && !itens.length && (R.ja_renovar || []).length) t += "\nTodos os contratos vencidos já estão como RENOVAR e em “Para renovar”. Nada para alterar no ClickUp.";
     else t += itens.length ? `\n${itens.length} alteraç${itens.length === 1 ? "ão" : "ões"} para você revisar.<div class="acoes"><button class="pri" data-ir="atualizar">Revisar e aplicar</button><button data-ir="resultados">Ver detalhes</button></div>` : "\nNada para alterar no ClickUp. 🎉";
     return t;
   });
 }
 async function cmdConferir() {
-  if (!S.eco) bolha("Conferir no Asaas", true);
+  if (!S.eco) bolha("Conferir pagamentos via Asaas", true);
   await trabalhar("Conferindo no Asaas", async () => {
     const R = await checar(); S.filtroRes = null; desenharResultados();
     const n = (c) => R.vencidos.filter((v) => v.categoria === c);
@@ -604,7 +613,7 @@ async function cmdConferir() {
   });
 }
 async function cmdMensagens() {
-  if (!S.eco) bolha("Gerar mensagens", true);
+  if (!S.eco) bolha("Gerar mensagens de cobrança", true);
   await trabalhar("Montando mensagens", async () => {
     await garantirChecagem(); desenharMensagens();
     const inad = S.R.vencidos.filter((v) => v.categoria === "inadimplente");
@@ -625,17 +634,23 @@ async function cmdRelatorioStatus() {
 }
 async function cmdRelatorioContratos() {
   if (!S.eco) bolha("Relatório de contratos", true);
-  await trabalhar("Lendo os contratos", async () => {
+  await trabalhar("Lendo as datas de renovação", async () => {
     const d = await chamar({ acao: "relatorio_contratos" });
     const c = d.contagem;
+    const linha = (x, venc) => {
+      const quando = venc ? (x.dias === 0 ? "venceu hoje" : `venceu há ${x.dias} dia${x.dias === 1 ? "" : "s"}`) : `vence em ${-x.dias} dia${x.dias === -1 ? "" : "s"}`;
+      const marca = venc ? (x.precisa ? `<b style="color:var(--red)">precisa atualizar</b>` : `<span style="color:var(--ok)">já em RENOVAR</span>`) : "";
+      return `<button data-ficha-id="${esc(x.id)}"><span>${esc(nomeCurto(x.nome))} <small>· ${esc(bonito(x.status))} · contrato ${esc(x.contrato || "vazio")}</small></span><small>${br(x.renovacao)} · ${quando}${marca ? " · " + marca : ""}</small></button>`;
+    };
     let t = `<b>Relatório de contratos</b> · status: ${esc(d.status_alvo.map(bonito).join(", "))}\n`;
-    t += `📌 RENOVAR: <b>${c.RENOVAR || 0}</b> · ATIVO: ${c.ATIVO || 0} · FINALIZADO: ${c.FINALIZADO || 0}${c.vazio ? ` · sem status: ${c.vazio}` : ""}\n`;
-    if (!d.renovar.length) return t + "\nNenhum contrato marcado como RENOVAR nesses status.";
-    t += `<div class="nomes rel-contratos">${d.renovar.map((x) => {
-      const quando = x.renovacao ? (x.dias > 0 ? `venceu há ${x.dias} dia${x.dias === 1 ? "" : "s"}` : x.dias === 0 ? "vence hoje" : `vence em ${-x.dias} dia${x.dias === -1 ? "" : "s"}`) : "sem data de renovação";
-      return `<button data-ficha-id="${esc(x.id)}"><span>${esc(nomeCurto(x.nome))} <small>· ${esc(bonito(x.status))}${x.pagamento ? " · " + esc(x.pagamento) : ""}</small></span><small>${x.renovacao ? br(x.renovacao) + " · " : ""}${quando}</small></button>`;
-    }).join("")}</div>`;
-    return t + `<span class="info">Só leitura: nada foi alterado no ClickUp.</span>`;
+    t += `Contratos: RENOVAR ${c.RENOVAR || 0} · ATIVO ${c.ATIVO || 0} · FINALIZADO ${c.FINALIZADO || 0}${c.vazio ? ` · sem status ${c.vazio}` : ""}${d.sem_data ? ` · ${d.sem_data} sem data de renovação` : ""}\n`;
+    t += `\n🔴 <b>Contratos vencidos (${d.vencidos.length})</b>`;
+    t += d.vencidos.length ? `<div class="nomes rel-contratos">${d.vencidos.map((x) => linha(x, true)).join("")}</div>` : "\nNenhum contrato vencido. 🎉\n";
+    t += `\n🟡 <b>Vencem nos próximos 30 dias (${d.proximos.length})</b>`;
+    t += d.proximos.length ? `<div class="nomes rel-contratos">${d.proximos.map((x) => linha(x, false)).join("")}</div>` : "\nNenhum.\n";
+    if (d.precisam) t += `\n${d.precisam} contrato${d.precisam === 1 ? "" : "s"} vencido${d.precisam === 1 ? "" : "s"} ainda precisa${d.precisam === 1 ? "" : "m"} ser atualizado${d.precisam === 1 ? "" : "s"} no ClickUp.<div class="acoes"><button class="pri" data-cmd-chat="contratos">📄 Atualizar Status dos Contratos</button></div>`;
+    else t += `<span class="info">Só leitura: nada foi alterado no ClickUp.</span>`;
+    return t;
   });
 }
 function cmdMensagemCliente(nome, opcoes = {}) {
@@ -680,8 +695,9 @@ function interpretar(texto) {
   const d = texto.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
   if (d) { const a = d[3] ? (d[3].length === 2 ? "20" + d[3] : d[3]) : String(new Date().getFullYear()); r.data = `${a}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`; }
   const busca = extrairBusca(t);
-  if (/\brelatorio (de |dos |do )?status\b|\bstatus (do|no) clickup\b|\bresumo (dos|de) status\b|\bquant[ao]s? (tarefas|clientes)?\s*(estao|tem|ha|existem|sao|tao)?\s*(em |no |na )?(cada )?(status|pendente|pausad|ativo|finalizad|encerrad|recis|travament|proporcion|a vista|mensalista|para renovar|renovacao encaminhada|encerramento)/.test(t)) r.acao = "relatorio_status";
-  else if (/\brelatorio (de |dos )?contratos?\b|\b(quais|quem|quantos) (os )?(contratos?|clientes)? ?(estao|ta|tao|tem|esta|com)? ?(para|pra|a|em|com|no|na)? ?(renovar|renovacao)\b|\bcontratos? (para|pra|a|em) renovar\b|\blista de renova/.test(t)) r.acao = "relatorio_contratos";
+  if (/\b(atualiza\w*|muda\w*|altera\w*) (o |os )?status (dos|do|de) contratos?\b|\b(checar|checa|verificar) contratos? vencidos?\b/.test(t)) r.acao = "contratos";
+  else if (/\brelatorio (de |dos |do )?status\b|\bstatus (do|no) clickup\b|\bresumo (dos|de) status\b|\bquant[ao]s? (tarefas|clientes)?\s*(estao|tem|ha|existem|sao|tao)?\s*(em |no |na )?(cada )?(status|pendente|pausad|ativo|finalizad|encerrad|recis|travament|proporcion|a vista|mensalista|para renovar|renovacao encaminhada|encerramento)/.test(t)) r.acao = "relatorio_status";
+  else if (/\brelatorio (de |dos )?contratos?\b|\b(datas?|vencimentos?) (de|da|das) renovac|\b(quais|quem|quantos) (os )?(contratos?|clientes)? ?(estao|ta|tao|tem|esta|com)? ?(para|pra|a|em|com|no|na)? ?(renovar|renovacao)\b|\bcontratos? (para|pra|a|em) renovar\b|\blista de renova/.test(t)) r.acao = "relatorio_contratos";
   else if (/atualizacao geral|\batualiza(r)? (tudo|geral)|\bgeral\b/.test(t)) r.acao = "geral";
   else if (/\bcontratos?\b.*\b(vencid|venc[ei]|renova)|\brenovac|\brenovar\b/.test(t)) r.acao = "contratos";
   else if (/\bcobrancas?\s+(vencid|atrasad)/.test(t) || (/\b(atualiz|altera|marca|coloca|muda|passa)/.test(t) && /\b(inadimpl|status|vencid|atrasad|pago|data|vencimento)/.test(t))) r.acao = "cobrancas";
@@ -698,7 +714,7 @@ function interpretar(texto) {
 }
 window.__interpretar = interpretar;
 const AJUDA = `Eu entendo coisas como:
-• "atualização geral" · "checa as cobranças vencidas" · "contratos vencidos"
+• "atualização geral" · "atualizar cobranças vencidas" · "atualizar status dos contratos"
 • "confere no Asaas" · "quem tá devendo?"
 • "gera as mensagens" · "mensagem pra Maria" · "mensagem pro João sem juros, nova data 15/12"
 • "relatório de status" · "quantos estão pausados?" · "relatório de contratos" · "quais contratos estão para renovar?"
@@ -728,7 +744,7 @@ $("formCmd2").addEventListener("submit", (e) => { e.preventDefault(); enviarComa
 $("formChat").addEventListener("submit", (e) => { e.preventDefault(); enviarComando($("cmdChat")); });
 $("cmdChat").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmdChat")); } });
 $("btnLimparChat").addEventListener("click", () => { $("conversa").innerHTML = ""; $("chatVazio").hidden = false; });
-document.querySelector('[data-pagina="chat"]').addEventListener("click", (e) => { const b = e.target.closest(".chat-vazio [data-cmd]"); if (b) executar(b.dataset.cmd); const i = e.target.closest("[data-ir]"); if (i) irPara(i.dataset.ir); });
+document.querySelector('[data-pagina="chat"]').addEventListener("click", (e) => { const k = e.target.closest("[data-cmd-chat]"); if (k) { executar(k.dataset.cmdChat); return; } const b = e.target.closest(".chat-vazio [data-cmd]"); if (b) executar(b.dataset.cmd); const i = e.target.closest("[data-ir]"); if (i) irPara(i.dataset.ir); });
 $("cmd2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmd2")); } });
 document.querySelector(".atalhos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) executar(b.dataset.cmd); });
 
@@ -816,7 +832,7 @@ async function escolherCliente(b) {
 }
 
 // ====================================================================== atualizar
-const MOTIVO = { inadimplente: "Vencida no Asaas", pago: "Pago no Asaas", porcentagem: "Porcentagem", aguardando: "Remarcada / aguardando", renovacao: "Renovação vencida" };
+const MOTIVO = { inadimplente: "Vencida no Asaas", pago: "Pago no Asaas", porcentagem: "Porcentagem", aguardando: "Remarcada / aguardando", renovacao: "Contrato vencido" };
 function itensDoTipo() {
   if (!S.R) return [];
   return S.R.plano.filter((p) => S.tipo === "geral" || (S.tipo === "cobrancas" ? p.grupo === "cobranca" : p.grupo === "contrato"));
@@ -826,14 +842,14 @@ function desenharAtualizar() {
   if (!S.R) return;
   const itens = itensDoTipo();
   contador("atu", S.R.plano.length);
-  if (!itens.length) { $("listaAtu").innerHTML = `<p class="vazio">Nada para alterar no ClickUp. 🎉</p>` + certosHtml(); return; }
+  if (!itens.length) { $("listaAtu").innerHTML = `<p class="vazio">Nada para alterar no ClickUp. 🎉</p>` + certosHtml() + `<div id="resAplic" class="resAplic"></div>`; return; }
   const grupo = (g, tit) => {
     const l = itens.filter((p) => p.grupo === g); if (!l.length) return "";
     return `<h3>${tit}</h3>` + l.map((p) => {
       const k = chave(p);
       const mud = p.campo === "pagamento"
         ? `Status do Pagamento: ${esc(p.atual.pagamento || "vazio")} → <b class="${p.valor === "INADIMPLENTE" ? "r" : ""}">${esc(p.valor)}</b>` + (p.nova_data ? ` · vencimento ${br(p.atual.vencimento)} → <input type="date" data-data="${esc(k)}" value="${esc(S.datas[k] || p.nova_data)}">` : "")
-        : `Status do Contrato: ${esc(p.atual.contrato || "vazio")} → <b>${esc(p.valor)}</b>`;
+        : (p.atual.contrato !== p.valor ? `Status do Contrato: ${esc(p.atual.contrato || "vazio")} → <b>${esc(p.valor)}</b>` : `Status do Contrato: já está <b>RENOVAR</b>`) + (p.novo_status ? ` · Status: ${esc(bonito(p.atual.status || ""))} → <b>${esc(bonito(p.novo_status))}</b>` : "");
       return `<label class="item"><input type="checkbox" data-k="${esc(k)}" ${S.marcados[k] ? "checked" : ""}><div><b><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nome)}</a></b> <span class="tag ${p.motivo === "inadimplente" ? "t-red" : p.motivo === "aguardando" ? "t-ama" : "t-verde"}">${MOTIVO[p.motivo]}</span><div class="mud">${mud}</div>${p.detalhe ? `<div class="info">${esc(p.detalhe)}</div>` : ""}</div></label>`;
     }).join("");
   };
@@ -852,10 +868,10 @@ $("listaAtu").addEventListener("click", async (e) => {
   if (e.target.id === "btnAplicar") aplicar();
 });
 async function aplicar() {
-  const itens = itensDoTipo().filter((p) => S.marcados[chave(p)]).map((p) => ({ task_id: p.task_id, nome: p.nome, campo: p.campo, valor: p.valor, nova_data: p.nova_data ? (S.datas[chave(p)] || p.nova_data) : null }));
+  const itens = itensDoTipo().filter((p) => S.marcados[chave(p)]).map((p) => ({ task_id: p.task_id, nome: p.nome, campo: p.campo, valor: p.valor, novo_status: p.novo_status || null, nova_data: p.nova_data ? (S.datas[chave(p)] || p.nova_data) : null }));
   if (!itens.length) return;
   const cont = (f) => itens.filter(f).length;
-  const ok = await perguntar(`<h2 style="margin-top:0">Alterar o ClickUp?</h2><p>${cont((i) => i.valor === "PAGO")} → <b>PAGO</b> (com novo vencimento)<br>${cont((i) => i.valor === "INADIMPLENTE")} → <b>INADIMPLENTE</b><br>${cont((i) => i.valor === "RENOVAR")} → <b>RENOVAR</b></p><p class="info">${itens.map((i) => esc(nomeCurto(i.nome))).join(", ")}</p><p class="info">Clientes CRÍTICO não são rebaixados e contratos FINALIZADO não são mexidos.</p>`, `Aplicar ${itens.length}`);
+  const ok = await perguntar(`<h2 style="margin-top:0">Alterar o ClickUp?</h2><p>${cont((i) => i.valor === "PAGO")} → <b>PAGO</b> (com novo vencimento)<br>${cont((i) => i.valor === "INADIMPLENTE")} → <b>INADIMPLENTE</b><br>${cont((i) => i.valor === "RENOVAR")} contrato(s) → <b>RENOVAR</b>${cont((i) => i.novo_status) ? `, e ${cont((i) => i.novo_status)} com status → <b>Para renovar</b>` : ""}</p><p class="info">${itens.map((i) => esc(nomeCurto(i.nome))).join(", ")}</p><p class="info">Clientes CRÍTICO não são rebaixados e contratos FINALIZADO não são mexidos.</p>`, `Aplicar ${itens.length}`);
   if (!ok) return;
   S.aplicando = true; desenharAtualizar();
   $("resAplic").innerHTML = `<p><span class="carregando"></span>Alterando ${itens.length} tarefa${itens.length === 1 ? "" : "s"} no ClickUp…</p>`;
