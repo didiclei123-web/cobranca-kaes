@@ -177,7 +177,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
       <div class="caixa-base"><span class="dica">Ex.: “quem tá devendo?” · “mensagem pro João sem juros”</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
     </form>
     <div class="sugestoes">
-      <button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="procurar">🔍 Procurar cliente</button><button data-cmd="contratos">📄 Status dos contratos</button>
+      <button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="procurar">🔍 Procurar cliente</button><button data-cmd="contratos">📄 Status dos contratos</button><button data-cmd="renovar">🔁 Contratos a renovar</button>
     </div>
   </div>
 </section>
@@ -196,12 +196,13 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .painel-cab{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:26px 0 12px}
 .emdia{display:flex;align-items:center;gap:10px;flex:none}.emdia svg{width:52px;height:52px}
 .emdia b{display:block;font:800 22px/1 "Red Hat Display",sans-serif}.emdia span{font-size:13px;color:var(--mut)}
-.painel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
-@media(max-width:900px){.painel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.painel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:1100px){.painel{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.painel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.painel{grid-template-columns:1fr}}
 @media(max-width:600px){.painel-cab{flex-wrap:wrap}}
 .pc{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.pc.inad{border-top-color:var(--red)}.pc.atu{border-top-color:var(--acc)}.pc.conf{border-top-color:var(--ama)}.pc.hoje{border-top-color:var(--azul)}
+.pc.inad{border-top-color:var(--red)}.pc.atu{border-top-color:var(--acc)}.pc.conf{border-top-color:var(--ama)}.pc.hoje{border-top-color:var(--azul)}.pc.renov{border-top-color:#8e5bd6}
 .pc-cab{display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:0;min-height:0;text-align:left;color:var(--ink)}
 .pc-cab b{font:800 28px/1 "Red Hat Display",sans-serif}.pc-cab span{font-weight:700;font-size:15px}
 .pc-cab:hover span{text-decoration:underline}
@@ -215,7 +216,11 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .conversa{display:flex;flex-direction:column;gap:8px}
 .bolha{max-width:92%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;background:var(--card);border:1px solid var(--line)}
 .bolha.eu{align-self:flex-end;background:var(--marinho);color:#fff;border-color:var(--marinho)}
-.bolha .acoes button{font-size:14px;min-height:36px;padding:5px 11px}
+.bolha .acoes button,.bolha .acoes .btn{font-size:14px;min-height:36px;padding:5px 11px}
+.bolha .acoes .btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+.bolha .acoes .btn.pri{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.renov-linha{display:flex;gap:6px;align-items:stretch}.renov-linha>button{flex:1}
+.renov-linha>a.mini{display:inline-flex;align-items:center;justify-content:center;min-width:40px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--card)}
 </style>
   <h2 class="atalhos-tit">O que vamos fazer?</h2>
   <div class="atalhos">
@@ -236,6 +241,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
     <div class="pc atu"><button class="pc-cab" data-ir-aba="atualizar"><b id="cAtu">–</b><span>Para atualizar</span></button><div class="nomes" id="nAtu"></div></div>
     <div class="pc conf"><button class="pc-cab" data-ir-aba="resultados" data-filtro="conferir"><b id="cConf">–</b><span>Para conferir</span></button><div class="nomes" id="nConf"></div></div>
     <div class="pc hoje"><button class="pc-cab" data-ir-aba="resultados" data-filtro="hoje"><b id="cHoje">–</b><span>Vencem hoje</span></button><div class="nomes" id="nHoje"></div></div>
+    <div class="pc renov"><button class="pc-cab" data-cmd-rod="renovar"><b id="cRenov">–</b><span>Contratos a renovar</span></button><div class="nomes" id="nRenov"></div></div>
   </div>
 </section>
 
@@ -270,7 +276,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
     <div class="chat-topo"><div class="titulo-aba"><button class="btn-voltar" data-aba="inicio" aria-label="Voltar ao início" title="Voltar ao início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button><h2>Chat</h2></div><button class="mini" id="btnLimparChat">Limpar conversa</button></div>
     <div class="conversa" id="conversa"></div>
     <div class="chat-vazio" id="chatVazio"><p>As respostas aparecem aqui. Escreva abaixo ou toque numa sugestão.</p>
-      <div class="sugestoes"><button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="relatorio_status">📊 Relatório de status</button><button data-cmd="relatorio_contratos">📑 Relatório de contratos</button><button data-cmd="ajuda">💡 O que posso pedir?</button></div></div>
+      <div class="sugestoes"><button data-cmd="geral">🗂️ Atualização Geral</button><button data-cmd="conferir">🔎 Conferir pagamentos</button><button data-cmd="mensagens">✉️ Mensagens de cobrança</button><button data-cmd="relatorio_status">📊 Relatório de status</button><button data-cmd="relatorio_contratos">📑 Relatório de contratos</button><button data-cmd="renovar">🔁 Contratos a renovar</button><button data-cmd="ajuda">💡 O que posso pedir?</button></div></div>
     <form class="chat-form" id="formChat">
       <div class="caixa"><textarea id="cmdChat" rows="1" placeholder="Escreva aqui…" aria-label="Mensagem"></textarea>
       <div class="caixa-base"><span class="dica">Enter envia · Shift+Enter pula linha</span><button class="enviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
@@ -379,7 +385,7 @@ th{color:var(--mut);font-weight:600}td.n{text-align:right;white-space:nowrap}
 <footer class="rodape">
   <div class="wrap">
     <div class="sobre"><div class="marca"><img src="logo-kaes.png" alt="KAES Marketing Co." class="logo-full"></div><p>Cobranças e contratos da KAES em um só lugar: ClickUp e Asaas conferidos juntos, com tudo confirmado por você antes de mudar.</p></div>
-    <div><h4>Atalhos</h4><ul><li><button data-cmd-rod="geral">Atualização Geral</button></li><li><button data-cmd-rod="conferir">Conferir pagamentos via Asaas</button></li><li><button data-cmd-rod="mensagens">Gerar mensagens de cobrança</button></li><li><button data-cmd-rod="procurar">Procurar cliente</button></li><li><button data-cmd-rod="relatorio_status">Relatório de status</button></li><li><button data-cmd-rod="relatorio_contratos">Relatório de contratos</button></li></ul></div>
+    <div><h4>Atalhos</h4><ul><li><button data-cmd-rod="geral">Atualização Geral</button></li><li><button data-cmd-rod="conferir">Conferir pagamentos via Asaas</button></li><li><button data-cmd-rod="mensagens">Gerar mensagens de cobrança</button></li><li><button data-cmd-rod="procurar">Procurar cliente</button></li><li><button data-cmd-rod="relatorio_status">Relatório de status</button></li><li><button data-cmd-rod="relatorio_contratos">Relatório de contratos</button></li><li><button data-cmd-rod="renovar">Contratos a renovar</button></li></ul></div>
     <div><h4>Ir para</h4><ul><li><button data-ir-aba="resultados">Resultados</button></li><li><button data-ir-aba="atualizar">Atualizar ClickUp</button></li><li><button data-ir-aba="mensagens">Mensagens</button></li><li><button data-ir-aba="config">Ajustes e histórico</button></li></ul></div>
     <div class="base"><span>© <span id="anoRod"></span> KAES Marketing Company · uso interno da equipe</span><span id="rodChecagem">Dados lidos do ClickUp e do Asaas</span></div>
   </div>
@@ -465,7 +471,7 @@ function desenharCapa() {
   $("capaTitulo").textContent = `${saudacao()}${nome ? ", " + nome : ""}${saudacao() === "Acordado até tarde" ? "?" : "!"}`;
   $("cmd2").placeholder = `Como posso ajudar hoje${nome ? ", " + nome : ""}?`;
   const R = S.R, deHoje = R && R.hoje === hojeLocal();
-  if (!R) { $("capaTexto").textContent = "Faça a primeira checagem do dia para ver os nomes."; ["nInad", "nAtu", "nConf", "nHoje"].forEach((id) => ($(id).innerHTML = '<p class="vazio">Toque em 🗂️ Atualização Geral, lá em cima.</p>')); return; }
+  if (!R) { $("capaTexto").textContent = "Faça a primeira checagem do dia para ver os nomes."; ["nInad", "nAtu", "nConf", "nHoje", "nRenov"].forEach((id) => ($(id).innerHTML = '<p class="vazio">Toque em 🗂️ Atualização Geral, lá em cima.</p>')); return; }
   const hora = new Date(R.feito_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   $("capaTexto").textContent = deHoje ? `Última checagem hoje às ${hora}. Toque num nome para abrir a ficha.` : "Dados da última checagem, de outro dia. Faça uma nova checagem.";
   const devendo = R.vencidos.filter((v) => ["inadimplente", "aguardando", "nao_encontrado", "sem_cliente"].includes(v.categoria)).length;
@@ -480,6 +486,9 @@ function desenharCapa() {
   $("nInad").innerHTML = lista(R.vencidos.filter((v) => v.categoria === "inadimplente"), (v) => `há ${v.dias} dia${v.dias === 1 ? "" : "s"}`);
   $("nAtu").innerHTML = lista(R.plano, (p) => MOT[p.motivo] || "");
   $("nConf").innerHTML = lista(conf, (v) => CONF[v.categoria] || "");
+  const renov = [...(R.contratos || []), ...(R.ja_renovar || [])].sort((a, b) => String(a.renovacao || "9").localeCompare(String(b.renovacao || "9")));
+  $("cRenov").textContent = renov.length;
+  $("nRenov").innerHTML = lista(renov, (x) => x.renovacao ? "renovação " + br(x.renovacao) : "marcado RENOVAR");
   $("nHoje").innerHTML = lista(R.hoje_vencem, (t) => t.porcentagem ? "porcentagem" : t.asaas?.cobranca ? (t.asaas.cobranca.situacao === "paga" ? "já pagou" : "aguardando") : "");
   const total = Math.max(R.total - R.sem_data.length, 1), emDia = Math.max(total - devendo, 0), pct = Math.round((emDia / total) * 100);
   $("anelPct").textContent = pct + "%"; $("anelTxt").textContent = `Em dia · ${emDia} de ${total} clientes`;
@@ -653,6 +662,41 @@ async function cmdRelatorioContratos() {
     return t;
   });
 }
+// Só aceita links http(s) para abrir/copiar.
+function linkSeguro(u) { const x = String(u || "").trim(); if (!x) return ""; const c = /^https?:\/\//i.test(x) ? x : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(x) ? "https://" + x : ""); return c; }
+async function cmdLinkContrato(nome, taskId) {
+  if (!S.eco && !taskId) bolha("Link do contrato" + (nome ? " de " + esc(nome) : ""), true);
+  if (!nome && !taskId) { bolha("De qual cliente? Escreva, por exemplo: “contrato da Maria” ou “link do contrato do João”."); return; }
+  await trabalhar("Procurando o contrato no ClickUp", async () => {
+    const d = await chamar({ acao: "ficha", ...(taskId ? { task_id: taskId } : { q: nome }) });
+    if (d.opcoes) return `Encontrei mais de um cliente com “${esc(nome)}”. De qual é o contrato?<div class="acoes">${d.opcoes.map((o) => `<button data-link-task="${esc(o.id)}">${esc(nomeCurto(o.nome))}</button>`).join("")}</div>`;
+    if (!d.tarefa) return `Não achei “${esc(nome)}” no ClickUp. Confira o nome e tente de novo.`;
+    const t = d.tarefa, link = linkSeguro(t.link_contrato);
+    const cab = `📄 <b>Contrato de ${esc(t.nome)}</b>\n<span class="info">Status: ${esc(bonito(t.status))} · contrato ${esc(t.contrato || "vazio")} · renovação ${br(t.renovacao)}</span>`;
+    if (!link) return `${cab}\n\nEsse cliente não tem link de contrato cadastrado no ClickUp (coluna “Link do Contrato Atual”).${t.link_contrato ? `\nO que está lá: ${esc(t.link_contrato)}` : ""}<div class="acoes"><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Abrir tarefa no ClickUp</a></div>`;
+    return `${cab}\n🔗 <a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.length > 60 ? link.slice(0, 57) + "…" : link)}</a><div class="acoes"><a class="btn pri" href="${esc(link)}" target="_blank" rel="noopener">Abrir contrato</a><button data-copiar-link="${esc(link)}">Copiar link</button><button data-ficha-id="${esc(t.id)}">Ver ficha</button></div>`;
+  });
+}
+async function cmdRenovar() {
+  if (!S.eco) bolha("Contratos a renovar", true);
+  await trabalhar("Lendo as datas de renovação", async () => {
+    const d = await chamar({ acao: "relatorio_contratos" });
+    const linha = (x) => {
+      const quando = x.dias == null ? "sem data" : x.dias > 0 ? `venceu há ${x.dias} dia${x.dias === 1 ? "" : "s"}` : x.dias === 0 ? "vence hoje" : `vence em ${-x.dias} dia${x.dias === -1 ? "" : "s"}`;
+      const link = linkSeguro(x.link_contrato);
+      return `<div class="renov-linha"><button data-ficha-id="${esc(x.id)}"><span>${esc(nomeCurto(x.nome))} <small>· ${esc(bonito(x.status))} · contrato ${esc(x.contrato || "vazio")}</small></span><small>${x.renovacao ? br(x.renovacao) + " · " : ""}${quando}</small></button>${link ? `<a class="mini" href="${esc(link)}" target="_blank" rel="noopener" title="Abrir contrato atual">📄</a>` : ""}</div>`;
+    };
+    const renovar = d.renovar || d.vencidos;
+    let t = `<b>Contratos a renovar</b> · ${esc(d.status_alvo.map(bonito).join(", "))}\n`;
+    t += `\n🔴 <b>Têm que renovar (${renovar.length})</b> <span class="info">renovação vencida ou marcado RENOVAR</span>`;
+    t += renovar.length ? `<div class="nomes rel-contratos">${renovar.map(linha).join("")}</div>` : "\nNinguém agora. 🎉\n";
+    t += `\n🟡 <b>Renovam nos próximos 30 dias (${d.proximos.length})</b>`;
+    t += d.proximos.length ? `<div class="nomes rel-contratos">${d.proximos.map(linha).join("")}</div>` : "\nNenhum.\n";
+    if (d.precisam) t += `\n${d.precisam} ainda precisa${d.precisam === 1 ? "" : "m"} ser marcado${d.precisam === 1 ? "" : "s"} no ClickUp.<div class="acoes"><button class="pri" data-cmd-chat="contratos">📄 Atualizar Status dos Contratos</button></div>`;
+    else t += `<span class="info">Só leitura: nada foi alterado no ClickUp. 📄 abre o contrato atual.</span>`;
+    return t;
+  });
+}
 function cmdMensagemCliente(nome, opcoes = {}) {
   irPara("mensagens");
   S.mcOpcoes = opcoes;
@@ -695,7 +739,10 @@ function interpretar(texto) {
   const d = texto.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
   if (d) { const a = d[3] ? (d[3].length === 2 ? "20" + d[3] : d[3]) : String(new Date().getFullYear()); r.data = `${a}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`; }
   const busca = extrairBusca(t);
-  if (/\b(atualiza\w*|muda\w*|altera\w*) (o |os )?status (dos|do|de) contratos?\b|\b(checar|checa|verificar) contratos? vencidos?\b/.test(t)) r.acao = "contratos";
+  const lk = acharLinkContrato(t);
+  if (lk) { r.acao = "link_contrato"; r.cliente = lk.nome; }
+  else if (/\b(quem|quais|quantos|qual)\b.*\b(tem|tem que|precisa|precisam|vai|vao|deve|devem|falta|faltam|estao|esta|ta|tao)\b.*\brenova|\bcontratos? (a|para|pra|que (tem que|precisam?|vao)) renova|\b(lista|clientes?) (de |para |pra |a )?renova|\brenovacoes\b|\bcontratos a renovar\b|\bvencendo (o )?contrato|\bcontratos? (vencendo|para vencer|que vencem)/.test(t) && !/\b(atualiz|muda|altera|marca)/.test(t)) r.acao = "renovar";
+  else if (/\b(atualiza\w*|muda\w*|altera\w*) (o |os )?status (dos|do|de) contratos?\b|\b(checar|checa|verificar) contratos? vencidos?\b/.test(t)) r.acao = "contratos";
   else if (/\brelatorio (de |dos |do )?status\b|\bstatus (do|no) clickup\b|\bresumo (dos|de) status\b|\bquant[ao]s? (tarefas|clientes)?\s*(estao|tem|ha|existem|sao|tao)?\s*(em |no |na )?(cada )?(status|pendente|pausad|ativo|finalizad|encerrad|recis|travament|proporcion|a vista|mensalista|para renovar|renovacao encaminhada|encerramento)/.test(t)) r.acao = "relatorio_status";
   else if (/\brelatorio (de |dos )?contratos?\b|\b(datas?|vencimentos?) (de|da|das) renovac|\b(quais|quem|quantos) (os )?(contratos?|clientes)? ?(estao|ta|tao|tem|esta|com)? ?(para|pra|a|em|com|no|na)? ?(renovar|renovacao)\b|\bcontratos? (para|pra|a|em) renovar\b|\blista de renova/.test(t)) r.acao = "relatorio_contratos";
   else if (/atualizacao geral|\batualiza(r)? (tudo|geral)|\bgeral\b/.test(t)) r.acao = "geral";
@@ -712,12 +759,33 @@ function interpretar(texto) {
   else if (t.split(" ").length <= 4 && /^[a-z0-9 ]{3,40}$/.test(t) && !GENERICO.test(t)) { r.acao = "procurar"; r.cliente = t; }
   return r;
 }
+// "contrato do João", "link do contrato da Maria", "manda o contrato do Zé", "cadê o contrato da Ana?"…
+const RE_LINK_CONTRATO = /\b(?:links?|url|pdf|documento|arquivo|copia)?\s*(?:d[oe]\s+)?contratos?\s+(?:atual\s+|assinado\s+|vigente\s+|novo\s+)?(?:d[oae]s?|pr[oa]|para\s+[oa]|com\s+[oa])\s+(.{2,50})$/;
+const RE_LINK_SO = /\blinks?\s+(?:d[oa]|pr[oa])\s+(.{2,50})$/;
+const NAO_E_NOME = /^(?:renova|vencid|venc|cliente[s]?$|todos|todas|mes\b|ano\b|semana|hoje|clickup|asaas|status|relatorio|cobranc|pagament|ativos?$)/;
+function acharLinkContrato(t) {
+  if (/\b(atualiz|muda|altera|marca|relatorio)\w*/.test(t)) return null;
+  if (/\b(link|url|pdf|documento|arquivo)\s+(?:d[oe]\s+)?contrato\b\s*(atual)?\s*$/.test(t) || /^(?:me )?(?:manda|envia|passa|mostra|abre)\s+(?:o )?contrato$/.test(t)) return { nome: "" };
+  let m = t.match(RE_LINK_CONTRATO);
+  if (!m) { const k = t.match(RE_LINK_SO); if (k && !/\b(cobranc|pagament|fatura|boleto|pix)/.test(t)) m = k; }
+  if (!m) {
+    // "qual o link do contrato?" sem nome
+    if (/\b(link|url|pdf|documento|arquivo)\s+(?:d[oe]\s+)?contrato\b\s*(atual)?\s*$/.test(t) || /^(?:me )?(?:manda|envia|passa|mostra|abre)\s+(?:o )?contrato$/.test(t)) return { nome: "" };
+    return null;
+  }
+  let nome = m[1].replace(/\s+(?:ta|esta|fica|tem)\s+onde$|\s+(?:ai|aqui|pra mim|por favor|pf|pfv|no clickup|assinado|atual)$/g, "").trim();
+  nome = limparNome(nome);
+  if (!nome || NAO_E_NOME.test(nome) || GENERICO.test(nome)) return null;
+  return { nome };
+}
 window.__interpretar = interpretar;
 const AJUDA = `Eu entendo coisas como:
 • "atualização geral" · "atualizar cobranças vencidas" · "atualizar status dos contratos"
 • "confere no Asaas" · "quem tá devendo?"
 • "gera as mensagens" · "mensagem pra Maria" · "mensagem pro João sem juros, nova data 15/12"
-• "relatório de status" · "quantos estão pausados?" · "relatório de contratos" · "quais contratos estão para renovar?"
+• "relatório de status" · "quantos estão pausados?" · "relatório de contratos"
+• "quem tem que renovar?" · "contratos a renovar" · "quais contratos vencem esse mês?"
+• "contrato da Maria" · "link do contrato do João" · "manda o contrato do Zé" · "cadê o contrato da Ana?"
 • "procura o João" · "checar cliente Maria" · "como tá a Maria?" · "e o João?" · ou só o nome do cliente`;
 function executar(acao, r = {}) {
   aviso("");
@@ -729,6 +797,8 @@ function executar(acao, r = {}) {
   if (acao === "procurar") return cmdProcurar(r.cliente);
   if (acao === "relatorio_status") return cmdRelatorioStatus();
   if (acao === "relatorio_contratos") return cmdRelatorioContratos();
+  if (acao === "renovar") return cmdRenovar();
+  if (acao === "link_contrato") return cmdLinkContrato(r.cliente, r.task_id);
   bolha(AJUDA);
 }
 function enviarComando(campo) {
@@ -744,7 +814,7 @@ $("formCmd2").addEventListener("submit", (e) => { e.preventDefault(); enviarComa
 $("formChat").addEventListener("submit", (e) => { e.preventDefault(); enviarComando($("cmdChat")); });
 $("cmdChat").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmdChat")); } });
 $("btnLimparChat").addEventListener("click", () => { $("conversa").innerHTML = ""; $("chatVazio").hidden = false; });
-document.querySelector('[data-pagina="chat"]').addEventListener("click", (e) => { const k = e.target.closest("[data-cmd-chat]"); if (k) { executar(k.dataset.cmdChat); return; } const b = e.target.closest(".chat-vazio [data-cmd]"); if (b) executar(b.dataset.cmd); const i = e.target.closest("[data-ir]"); if (i) irPara(i.dataset.ir); });
+document.querySelector('[data-pagina="chat"]').addEventListener("click", (e) => { const k = e.target.closest("[data-cmd-chat]"); if (k) { executar(k.dataset.cmdChat); return; } const lt = e.target.closest("[data-link-task]"); if (lt) { executar("link_contrato", { task_id: lt.dataset.linkTask }); return; } const cl = e.target.closest("[data-copiar-link]"); if (cl) { copiar(cl.dataset.copiarLink, cl); return; } const b = e.target.closest(".chat-vazio [data-cmd]"); if (b) executar(b.dataset.cmd); const i = e.target.closest("[data-ir]"); if (i) irPara(i.dataset.ir); });
 $("cmd2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviarComando($("cmd2")); } });
 document.querySelector(".atalhos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) executar(b.dataset.cmd); });
 
@@ -973,6 +1043,7 @@ async function abrirFicha(p) {
       <dt>Status</dt><dd>${esc(t.status)}</dd><dt>Vencimento</dt><dd>${br(t.vencimento)}</dd>
       <dt>Pagamento</dt><dd>${esc(t.pagamento || "vazio")}</dd><dt>Porcentagem</dt><dd>${t.porcentagem ? "SIM" : "não"}</dd>
       <dt>Renovação</dt><dd>${br(t.renovacao)}</dd><dt>Contrato</dt><dd>${esc(t.contrato || "vazio")}</dd>
+      <dt>Link do contrato</dt><dd>${linkSeguro(t.link_contrato) ? `<a href="${esc(linkSeguro(t.link_contrato))}" target="_blank" rel="noopener">📄 Abrir contrato</a> <button class="mini" data-copiar-link="${esc(linkSeguro(t.link_contrato))}">Copiar link</button>` : '<span class="info">não cadastrado</span>'}</dd>
       <dt>Asaas</dt><dd>${d.cliente ? `<b>${esc(d.cliente.nome)}</b>` : '<span class="alerta">não ligado</span>'} <button class="mini" data-ftrocar="${esc(t.id)}">${d.cliente ? "Trocar" : "Escolher"}</button></dd></dl>
       <div class="busca" id="fb-${esc(t.id)}" hidden></div></div>`;
     if (d.cliente) {
@@ -984,6 +1055,7 @@ async function abrirFicha(p) {
 $("ficha").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ftask) abrirFicha({ task_id: b.dataset.ftask });
+  if (b.dataset.copiarLink) copiar(b.dataset.copiarLink, b);
   if (b.dataset.fmsg) { const d = S.fichaAtual; irPara("mensagens"); mostrarComposicao(d, b.dataset.fmsg); }
   if (b.dataset.ftrocar) abrirTroca(b.dataset.ftrocar, $("fb-" + b.dataset.ftrocar));
   if (b.dataset.procurar) procurarAsaas(b.dataset.procurar);
