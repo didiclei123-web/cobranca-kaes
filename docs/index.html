@@ -211,6 +211,10 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
 .nomes button:hover{background:var(--suave)}
 .nomes small{color:var(--mut);font-size:12.5px;white-space:nowrap}
 .nomes .vazio{padding:2px 0;font-size:13.5px}
+.pc{min-width:0}
+.painel .nomes button{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.3;padding:5px 6px}
+.painel .nomes button span{overflow-wrap:anywhere}
+.painel .nomes small{white-space:normal;font-size:12px}
 .atalhos button b{font:700 16px "Red Hat Display",sans-serif}.atalhos button span{font-size:12.5px;color:var(--mut)}
 .atalhos button.destaque{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .conversa{display:flex;flex-direction:column;gap:8px}
@@ -241,7 +245,7 @@ h2{font-size:20px;margin:6px 0 10px}h3{font-size:15px;margin:22px 0 8px;color:va
     <div class="pc atu"><button class="pc-cab" data-ir-aba="atualizar"><b id="cAtu">–</b><span>Para atualizar</span></button><div class="nomes" id="nAtu"></div></div>
     <div class="pc conf"><button class="pc-cab" data-ir-aba="resultados" data-filtro="conferir"><b id="cConf">–</b><span>Para conferir</span></button><div class="nomes" id="nConf"></div></div>
     <div class="pc hoje"><button class="pc-cab" data-ir-aba="resultados" data-filtro="hoje"><b id="cHoje">–</b><span>Vencem hoje</span></button><div class="nomes" id="nHoje"></div></div>
-    <div class="pc renov"><button class="pc-cab" data-cmd-rod="renovar"><b id="cRenov">–</b><span>Contratos a renovar</span></button><div class="nomes" id="nRenov"></div></div>
+    <div class="pc renov"><button class="pc-cab" data-cmd-rod="renovar"><b id="cRenov">–</b><span>A renovar</span></button><div class="nomes" id="nRenov"></div></div>
   </div>
 </section>
 
@@ -488,7 +492,7 @@ function desenharCapa() {
   $("nConf").innerHTML = lista(conf, (v) => CONF[v.categoria] || "");
   const renov = [...(R.contratos || []), ...(R.ja_renovar || [])].sort((a, b) => String(a.renovacao || "9").localeCompare(String(b.renovacao || "9")));
   $("cRenov").textContent = renov.length;
-  $("nRenov").innerHTML = lista(renov, (x) => x.renovacao ? "renovação " + br(x.renovacao) : "marcado RENOVAR");
+  $("nRenov").innerHTML = lista(renov, (x) => !x.renovacao ? "marcado RENOVAR" : (x.renovacao <= hojeLocal() ? "venceu em " : "renova em ") + br(x.renovacao));
   $("nHoje").innerHTML = lista(R.hoje_vencem, (t) => t.porcentagem ? "porcentagem" : t.asaas?.cobranca ? (t.asaas.cobranca.situacao === "paga" ? "já pagou" : "aguardando") : "");
   const total = Math.max(R.total - R.sem_data.length, 1), emDia = Math.max(total - devendo, 0), pct = Math.round((emDia / total) * 100);
   $("anelPct").textContent = pct + "%"; $("anelTxt").textContent = `Em dia · ${emDia} de ${total} clientes`;
